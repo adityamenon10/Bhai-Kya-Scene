@@ -1300,12 +1300,13 @@ renderSheet=function(){_reelSheet2.apply(this,arguments);
 const fKey=()=>(st.sec||'all')+(st.favOnly?'|fav':'');
 const fIds=()=>listFor('feed').map(x=>x.id);
 function fCur(){const v=fIds();if(!v.length)return null;st.fcur=st.fcur||{};let id=st.fcur[fKey()];
- if(!v.includes(id))id=v.find(i=>!st.read[i])||v[0];st.fcur[fKey()]=id;return id}
+ if(!v.includes(id))id=v[0];st.fcur[fKey()]=id;return id}
 const _reelFeed=R.feed;
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tab="feed"]'))st.fcur={}},true);
 R.feed=function(){st.sec='all';st.favOnly=false;const id=fCur();if(id)st.read[id]=true;
  _reelFeed.apply(this,arguments);
  const view=$('v-feed'),list=view&&view.querySelector('.list');if(!list||!id)return;
- view.querySelector('.xresume')?.remove();view.querySelector('.chips')?.remove();
+ view.querySelector('.xresume')?.remove();view.querySelector('.xprog')?.remove();view.querySelector('.chips')?.remove();
  const T_=t(),v=fIds(),i=v.indexOf(id),n=v.length,s=byId(id);
  list.outerHTML=`<article class="card slide" id="fdeck" aria-roledescription="slide" aria-label="${esc(fmt(T_.storyOf,{i:i+1,n}))}">${storyBody(s)}</article>
  <div class="deckbar"><button class="btn icon" data-fnav="-1" id="fnav-back" aria-label="${esc(T_.back)}" ${i===0?'disabled':''}>${arrow('l')}</button><span class="pos">${esc(fmt(T_.storyOf,{i:i+1,n}))}</span><button class="btn icon" data-fnav="1" id="fnav-next" aria-label="${esc(T_.next)}" ${i>=n-1?'disabled':''}>${arrow('r')}</button></div>
