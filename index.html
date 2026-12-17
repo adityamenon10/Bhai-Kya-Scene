@@ -1627,12 +1627,14 @@ setInterval(stampCards,60000);
   one(0)}
  function say(id){if(!byId(id))return;const was=SP&&(SP.speaking||SP.pending);stop();const lang=st.lang||'en';
   if(hasRec(lang,id)){cur=id;paint();playRec(id,lang);return}
+  return;   /* no recording: nothing to play (the phone voice is no longer used) */
   const why='Phone voice: '+(audState!=='ok'?'the list of recordings '+(audState==='loading'?'has not loaded yet':audState):'no recording of this story in '+(LN[lang]||lang)+' yet');
   if(was)setTimeout(()=>speak(id,why),150);else speak(id,why)}   /* straight from the tap when nothing was playing, as iPhones want */
  function paint(){const R_=ra();document.querySelectorAll('[data-say]').forEach(b=>{const on=b.dataset.say===cur;
   if(b.getAttribute('aria-pressed')!==String(on)){b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on);b.innerHTML=on?ICO_STOP:ICO_SAY;b.setAttribute('aria-label',on?R_.stop:R_.say)}})}
- function addBtns(){document.querySelectorAll('.card .acts').forEach(a=>{const sv=a.querySelector('[data-save]');if(!sv||a.querySelector('[data-say]'))return;
-   if(!SP&&!hasRec(st.lang||'en',sv.dataset.save))return;
+ function addBtns(){document.querySelectorAll('.card .acts').forEach(a=>{const sv=a.querySelector('[data-save]');if(!sv)return;
+   const ex=a.querySelector('[data-say]'),ok=hasRec(st.lang||'en',sv.dataset.save);   /* a listen button only where a recording exists: no phone voice (Aditya, 17 Dec) */
+   if(ex&&!ok){if(cur===ex.dataset.say)stop();ex.remove();return}if(ex||!ok)return;
    const b=document.createElement('button');b.className='btn icon';b.dataset.say=sv.dataset.save;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',ra().say);b.innerHTML=ICO_SAY;sv.before(b)});
   if(cur&&!document.querySelector(`[data-say="${cur}"]`)){const sh=$('sheet');if(!(sh&&!sh.hidden&&sheet&&sheet.id===cur))stop()}
   paint();prefetch()}
