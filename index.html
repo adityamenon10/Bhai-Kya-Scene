@@ -1536,7 +1536,7 @@ setInterval(stampCards,60000);
    silent switch on. Otherwise it falls back to the phone's own voice. Tap it again to stop. It stops
    by itself when another story or tab is shown. */
 {const SP=window.speechSynthesis;
- const RA={en:{say:'Listen',stop:'Stop listening',none:"Your phone doesn't have a voice for English."},
+ const RA={en:{say:'Listen',stop:'Stop listening',none:"Your phone doesn't have a voice for English.",fail:"This recording couldn't play just now. Please try again."},
  hi:{say:'सुनें',stop:'सुनना बंद करें',none:'आपके फ़ोन में हिंदी की आवाज़ नहीं है।'},
  bn:{say:'শুনুন',stop:'শোনা বন্ধ করুন',none:'আপনার ফোনে বাংলার কোনো ভয়েস নেই।'},
  mr:{say:'ऐका',stop:'ऐकणे थांबवा',none:'तुमच्या फोनमध्ये मराठीचा आवाज नाही.'},
@@ -1554,9 +1554,17 @@ setInterval(stampCards,60000);
  /* recordings that exist, by language */
  const LN={en:'English',hi:'Hindi',bn:'Bengali',mr:'Marathi',ta:'Tamil',gu:'Gujarati',kn:'Kannada',ml:'Malayalam',or:'Odia',pa:'Punjabi',as:'Assamese'};
  let AUD={},PK={},audState='loading';   /* PK: recordings kept several to a file (lang -> id -> [file,start,length]) */
- if(typeof fetch==='function')fetch('audio/index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-  .then(j=>{const pk=j._packs||{};for(const l in j)if(l!=='_packs')AUD[l]=new Set(j[l]);
-   for(const l in pk){PK[l]=pk[l];AUD[l]=new Set([...(AUD[l]||[]),...Object.keys(pk[l])])}audState='ok';addBtns()}).catch(e=>{audState='failed ('+((e&&e.message)||e)+')'});else audState='failed (no fetch)';
+ /* The list is read again when the language changes, when the app comes back on screen and every
+    5 minutes, so an app left open for hours still finds new recordings and drops deleted ones. */
+ let idxAt=0,idxBusy=false;
+ function loadIdx(){if(typeof fetch!=='function'){audState='failed (no fetch)';return}if(idxBusy)return;idxBusy=true;idxAt=Date.now();
+  fetch('audio/index.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  .then(j=>{const pk=j._packs||{},A={},P={};for(const l in j)if(l!=='_packs')A[l]=new Set(j[l]);
+   for(const l in pk){P[l]=pk[l];A[l]=new Set([...(A[l]||[]),...Object.keys(pk[l])])}AUD=A;PK=P;audState='ok';idxBusy=false;addBtns()})
+  .catch(e=>{idxBusy=false;if(audState!=='ok')audState='failed ('+((e&&e.message)||e)+')'})}
+ loadIdx();setInterval(()=>{if(!document.hidden)loadIdx()},300000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-idxAt>30000)loadIdx()});
+ document.addEventListener('change',e=>{if(e.target&&e.target.id==='lang'){stop();loadIdx()}});
  const hasRec=(lang,id)=>!!(AUD[lang]&&AUD[lang].has(id));
  /* A small label shows, while a story is read, whether the recording or the phone's voice is
     playing, and why the phone's voice was used. "Recorded voice" appears only once the player
@@ -1589,7 +1597,7 @@ setInterval(stampCards,60000);
  function mkPlayer(){if(player)return;player=new Audio();player.setAttribute('playsinline','');player.preload='auto';
   player.addEventListener('playing',()=>{if(cur&&how==='rec')diag('Recorded voice',true)})}
  function playRec(id,lang){mkPlayer();const t=++tok;how='rec';try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  const fail=why=>{if(t!==tok||cur!==id)return;tok++;cur=null;speak(id,'Phone voice: '+why)};   /* recording can't play: use the phone's voice */
+  const fail=why=>{if(t!==tok||cur!==id)return;RECS.delete(lang+'/'+id);stop();diag('Recording failed: '+why,false);toast(ra().fail);loadIdx()};   /* no phone voice (Aditya, 17 Dec): say so and check the list again */
   const go=u=>{player.onended=()=>{if(t===tok&&cur===id)stop()};
    player.onerror=()=>fail('the player could not play the file'+(player.error?' (code '+player.error.code+')':''));player.src=u;const p2=player.play();
    if(p2&&p2.catch)p2.catch(e=>{if(e&&e.name==='AbortError')return;fail('the player refused to start ('+((e&&e.name)||e)+')')})};
@@ -1646,6 +1654,19 @@ setInterval(stampCards,60000);
  if(SP&&SP.addEventListener)SP.addEventListener('voiceschanged',()=>{});
  addBtns();
 }
+
+/* @@SHARE-LINK@@ Sharing a story sends a link to that story in the app
+   (https://bhaikyascene.github.io/#story-<id>), never the news source, and opening such a link
+   opens the story. It sits here, in the tools, so each day's new edition keeps it. */
+{const SHARE_BASE='https://bhaikyascene.github.io/';
+ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  const s=byId(b.dataset.share);if(!s)return;const T_=t(),p=tx(s),url=SHARE_BASE+'#story-'+encodeURIComponent(s.id),txt=p.h+' · Bhai Kya Scene';
+  try{if(navigator.share){await navigator.share({title:p.h,text:txt,url});return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt+'\n'+url);toast(T_.copied)}catch(err){toast(T_.copyFail)}},true);
+ function openShared(){const m=/^#story-([\w-]+)$/.exec(location.hash||'');if(!m)return;const id=decodeURIComponent(m[1]);
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(err){}
+  if(byId(id))openSheet(id,[id])}
+ window.addEventListener('hashchange',openShared);setTimeout(openShared,0)}
 
 function start(d){
  st=d&&d.lang?Object.assign(fresh(),d):load();
