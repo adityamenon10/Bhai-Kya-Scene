@@ -188,3 +188,118 @@ setInterval(stampCards,60000);
   $('v-me').querySelectorAll('section.sec').forEach(sec=>{const h=sec.querySelector('h2');if(h&&(h.textContent===T_.savedH||h.textContent===T_.favH))sec.remove()})};
  if(st.tab==='states'){st.tab='saved';if(typeof authed==='function'&&!authed())st.tab='today'}
 }
+/* @@READ-ALOUD@@ A speaker button beside Save on every story card reads the whole story
+   (headline, story and the rest of it) aloud in the reader's language. Where a recording of the
+   story exists (audio/<lang>/<id>.mp3, listed in audio/index.json, made by tools/voice.py with free
+   open-source voices) it plays that, so it sounds the same on every phone and plays with the iPhone's
+   silent switch on. Otherwise it falls back to the phone's own voice. Tap it again to stop. It stops
+   by itself when another story or tab is shown. */
+{const SP=window.speechSynthesis;
+ const RA={en:{say:'Listen',stop:'Stop listening',none:"Your phone doesn't have a voice for English."},
+ hi:{say:'सुनें',stop:'सुनना बंद करें',none:'आपके फ़ोन में हिंदी की आवाज़ नहीं है।'},
+ bn:{say:'শুনুন',stop:'শোনা বন্ধ করুন',none:'আপনার ফোনে বাংলার কোনো ভয়েস নেই।'},
+ mr:{say:'ऐका',stop:'ऐकणे थांबवा',none:'तुमच्या फोनमध्ये मराठीचा आवाज नाही.'},
+ ta:{say:'கேளுங்கள்',stop:'கேட்பதை நிறுத்து',none:'உங்கள் போனில் தமிழ்க் குரல் இல்லை.'},
+ gu:{say:'સાંભળો',stop:'સાંભળવાનું બંધ કરો',none:'તમારા ફોનમાં ગુજરાતી અવાજ નથી.'},
+ kn:{say:'ಕೇಳಿ',stop:'ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ',none:'ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ.'},
+ ml:{say:'കേൾക്കൂ',stop:'കേൾക്കുന്നത് നിർത്തൂ',none:'നിങ്ങളുടെ ഫോണിൽ മലയാളം ശബ്ദമില്ല.'},
+ or:{say:'ଶୁଣନ୍ତୁ',stop:'ଶୁଣିବା ବନ୍ଦ କରନ୍ତୁ',none:'ଆପଣଙ୍କ ଫୋନରେ ଓଡ଼ିଆ ସ୍ୱର ନାହିଁ।'},
+ pa:{say:'ਸੁਣੋ',stop:'ਸੁਣਨਾ ਬੰਦ ਕਰੋ',none:'ਤੁਹਾਡੇ ਫ਼ੋਨ ਵਿੱਚ ਪੰਜਾਬੀ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ।'},
+ as:{say:'শুনক',stop:'শুনা বন্ধ কৰক',none:'আপোনাৰ ফোনত অসমীয়া মাত নাই।'}};
+ const ra=()=>Object.assign({},RA.en,RA[st.lang]||{});
+ const ICO_SAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+ const ICO_STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+ let cur=null;   /* id of the story being read */
+ /* recordings that exist, by language */
+ const LN={en:'English',hi:'Hindi',bn:'Bengali',mr:'Marathi',ta:'Tamil',gu:'Gujarati',kn:'Kannada',ml:'Malayalam',or:'Odia',pa:'Punjabi',as:'Assamese'};
+ let AUD={},PK={},audState='loading';   /* PK: recordings kept several to a file (lang -> id -> [file,start,length]) */
+ if(typeof fetch==='function')fetch('audio/index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  .then(j=>{const pk=j._packs||{};for(const l in j)if(l!=='_packs')AUD[l]=new Set(j[l]);
+   for(const l in pk){PK[l]=pk[l];AUD[l]=new Set([...(AUD[l]||[]),...Object.keys(pk[l])])}audState='ok';addBtns()}).catch(e=>{audState='failed ('+((e&&e.message)||e)+')'});else audState='failed (no fetch)';
+ const hasRec=(lang,id)=>!!(AUD[lang]&&AUD[lang].has(id));
+ /* A small label shows, while a story is read, whether the recording or the phone's voice is
+    playing, and why the phone's voice was used. "Recorded voice" appears only once the player
+    reports that the recording is actually playing. */
+ const DIAG=false;let dg=null;
+ function diag(t,ok){if(!DIAG)return;if(!dg){dg=document.createElement('div');dg.id='ra-diag';
+   dg.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;max-width:92vw;padding:7px 12px;border-radius:999px;font:600 13px/1.3 system-ui,sans-serif;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none;text-align:center';document.body.appendChild(dg)}
+  if(!t){dg.hidden=true;return}dg.hidden=false;dg.textContent=t;dg.style.background=ok===true?'#137a3a':ok===false?'#b3261e':'#444'}
+ let player=null,tok=0,how='';const RECS=new Map(),LOADING=new Map();
+ const INL=(window.BKS_AUD_INLINE)||{};   /* recordings built into the page itself (preview only) */
+ /* A recording is fetched ahead of the tap and kept as a data: address, so the tap plays it at
+    once (iPhones only let a tap start sound) and it plays inside the claude.ai preview frame, which
+    allows only data: and blob: media. On the real site it plays the same way. */
+ const PACKS=new Map();function packBlob(f){if(PACKS.has(f))return PACKS.get(f);
+  const pr=fetch('audio/'+f).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()});pr.catch(()=>PACKS.delete(f));
+  PACKS.set(f,pr);if(PACKS.size>4)PACKS.delete(PACKS.keys().next().value);return pr}
+ function loadRec(lang,id){const k=lang+'/'+id;if(INL[k])return Promise.resolve(INL[k]);if(RECS.has(k))return Promise.resolve(RECS.get(k));
+  if(LOADING.has(k))return LOADING.get(k);
+  if(typeof fetch!=='function')return Promise.reject(new Error('no fetch'));
+  const pe=PK[lang]&&PK[lang][id];
+  const pr=(pe?packBlob(pe[0]).then(b=>b.slice(pe[1],pe[1]+pe[2],'audio/mpeg')):fetch('audio/'+k+'.mp3').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}))
+   .then(b=>new Promise((ok,no)=>{if(typeof FileReader!=='function'){ok(URL.createObjectURL(b));return}
+    const fr=new FileReader();fr.onload=()=>ok(String(fr.result).replace(/^data:[^;,]*/,'data:audio/mpeg'));fr.onerror=()=>no(new Error('read failed'));fr.readAsDataURL(b)}))
+   .then(u=>{if(RECS.size>=30){const o=RECS.keys().next().value;RECS.delete(o)}RECS.set(k,u);LOADING.delete(k);return u},e=>{LOADING.delete(k);throw e});
+  LOADING.set(k,pr);return pr}
+ const recNow=(lang,id)=>INL[lang+'/'+id]||RECS.get(lang+'/'+id)||null;
+ let pf=false;function prefetch(){if(pf)return;pf=true;setTimeout(()=>{pf=false;const lang=st.lang||'en';
+  const ids=[...document.querySelectorAll('[data-say]')].map(b=>b.dataset.say).filter(id=>hasRec(lang,id)&&!recNow(lang,id)).slice(0,6);
+  ids.reduce((p,id)=>p.then(()=>loadRec(lang,id).catch(()=>{})),Promise.resolve())},400)}
+ function mkPlayer(){if(player)return;player=new Audio();player.setAttribute('playsinline','');player.preload='auto';
+  player.addEventListener('playing',()=>{if(cur&&how==='rec')diag('Recorded voice',true)})}
+ function playRec(id,lang){mkPlayer();const t=++tok;how='rec';try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const fail=why=>{if(t!==tok||cur!==id)return;tok++;cur=null;speak(id,'Phone voice: '+why)};   /* recording can't play: use the phone's voice */
+  const go=u=>{player.onended=()=>{if(t===tok&&cur===id)stop()};
+   player.onerror=()=>fail('the player could not play the file'+(player.error?' (code '+player.error.code+')':''));player.src=u;const p2=player.play();
+   if(p2&&p2.catch)p2.catch(e=>{if(e&&e.name==='AbortError')return;fail('the player refused to start ('+((e&&e.name)||e)+')')})};
+  player.onended=null;player.onerror=null;
+  const u=recNow(lang,id);if(u){diag('Starting recording…');go(u);return}
+  /* not loaded yet: unlock the player inside the tap with a silent clip, then play once it arrives */
+  diag('Loading recording…');player.src=SILENT;let pr=player.play();if(pr&&pr.catch)pr.catch(()=>{});
+  loadRec(lang,id).then(u=>{if(t!==tok||cur!==id)return;go(u)}).catch(e=>fail('the file did not load ('+((e&&e.message)||e)+')'))}
+ /* the phone's own voice: the best one it has for the language, Premium, Enhanced or neural first */
+ const vScore=v=>{const n=(v.name||'')+' '+(v.voiceURI||'');let s=0;
+  if(/premium/i.test(n))s+=40;else if(/enhanced|neural|natural/i.test(n))s+=30;else if(/google/i.test(n))s+=15;
+  if(/compact|eloquence|novelty|bad news|bells|bubbles|cellos|jester|organ|trinoids|whisper|zarvox|albert|bahh|boing|wobble|superstar|grandma|grandpa|rocko|shelley|sandy|flo|reed|eddy/i.test(n))s-=50;
+  if(v.localService)s+=5;return s};
+ const voiceFor=lang=>{const vs=(SP.getVoices()||[]).map(v=>({v,l:(v.lang||'').replace('_','-').toLowerCase()}));if(!vs.length)return undefined;
+  const pick=pre=>vs.filter(x=>x.l.startsWith(pre)).sort((a,b)=>vScore(b.v)-vScore(a.v))[0];
+  let best;if(lang==='en'){const i=pick('en-gb'),o=pick('en');best=i&&(!o||vScore(i.v)>=vScore(o.v)-10)?i:o}else best=pick(lang);   /* UK English first */
+  return best?best.v:null};
+ let keep=null;const SILENT=(()=>{const n=4000,b=new Uint8Array(44+n),dv=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+  w(0,'RIFF');dv.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,8000,true);dv.setUint32(28,8000,true);dv.setUint16(32,1,true);dv.setUint16(34,8,true);w(36,'data');dv.setUint32(40,n,true);b.fill(128,44);
+  let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'data:audio/wav;base64,'+btoa(s)})();
+ function unmute(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!keep){keep=new Audio(SILENT);keep.loop=true;keep.setAttribute('playsinline','');keep.volume=.01}const pr=keep.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
+ function quiet(){try{if(keep)keep.pause()}catch(e){}}
+ function stop(){cur=null;tok++;how='';diag('');try{if(player){player.pause();player.removeAttribute('src');player.load()}}catch(e){}
+  quiet();try{if(SP&&(SP.speaking||SP.pending))SP.cancel()}catch(e){}paint()}   /* iPhones drop a speak() that comes right after an idle cancel() */
+ const end=x=>/[.!?।॥…]["'”’)]*$/.test(x)?x:x+'.';
+ function speak(id,why){const s=byId(id);if(!s)return;const lang=st.lang||'en';how='tts';diag(why||'Phone voice',false);
+  if(!SP){toast(ra().none);return}const v=voiceFor(lang);if(v===null){toast(ra().none);return}
+  const p=tx(s),parts=[p.h,p.k,p.m].filter(Boolean).map(x=>end(x.trim()));cur=id;unmute();paint();
+  /* headline, story and the rest, read straight on, with no extra pauses */
+  const one=i=>{if(cur!==id)return;if(i>=parts.length){cur=null;how='';diag('');quiet();paint();return}
+   const u=new SpeechSynthesisUtterance(parts[i]);u.lang=v&&v.lang?v.lang:(lang==='en'?'en-GB':lang+'-IN');if(v)u.voice=v;u.rate=1;u.pitch=1;u.volume=1;
+   let done=false;const next=()=>{if(done)return;done=true;one(i+1)};
+   u.onend=next;u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;next()};SP.speak(u);try{SP.resume()}catch(e){}};
+  one(0)}
+ function say(id){if(!byId(id))return;const was=SP&&(SP.speaking||SP.pending);stop();const lang=st.lang||'en';
+  if(hasRec(lang,id)){cur=id;paint();playRec(id,lang);return}
+  const why='Phone voice: '+(audState!=='ok'?'the list of recordings '+(audState==='loading'?'has not loaded yet':audState):'no recording of this story in '+(LN[lang]||lang)+' yet');
+  if(was)setTimeout(()=>speak(id,why),150);else speak(id,why)}   /* straight from the tap when nothing was playing, as iPhones want */
+ function paint(){const R_=ra();document.querySelectorAll('[data-say]').forEach(b=>{const on=b.dataset.say===cur;
+  if(b.getAttribute('aria-pressed')!==String(on)){b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on);b.innerHTML=on?ICO_STOP:ICO_SAY;b.setAttribute('aria-label',on?R_.stop:R_.say)}})}
+ function addBtns(){document.querySelectorAll('.card .acts').forEach(a=>{const sv=a.querySelector('[data-save]');if(!sv||a.querySelector('[data-say]'))return;
+   if(!SP&&!hasRec(st.lang||'en',sv.dataset.save))return;
+   const b=document.createElement('button');b.className='btn icon';b.dataset.say=sv.dataset.save;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',ra().say);b.innerHTML=ICO_SAY;sv.before(b)});
+  if(cur&&!document.querySelector(`[data-say="${cur}"]`)){const sh=$('sheet');if(!(sh&&!sh.hidden&&sheet&&sheet.id===cur))stop()}
+  paint();prefetch()}
+ let q=false;new MutationObserver(()=>{if(q)return;q=true;Promise.resolve().then(()=>{q=false;addBtns()})}).observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-say]');if(!b)return;e.stopImmediatePropagation();
+  if(cur===b.dataset.say)stop();else say(b.dataset.say)},true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tab],[data-close],#avbtn');if(b&&cur)stop()},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur)stop()});
+ if(SP&&SP.addEventListener)SP.addEventListener('voiceschanged',()=>{});
+ addBtns();
+}

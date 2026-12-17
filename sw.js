@@ -2,7 +2,7 @@
    The page itself: network first, so a new day's stories show up when online,
    with the saved copy used offline. App files: cache first. Fonts: saved copy
    first, refreshed in the background. Bump VERSION to clear old caches. */
-const VERSION = 'bks-20261217-34ff3567';
+const VERSION = 'bks-20261217-447e5b09';
 const APP = VERSION + '-app';
 const FONTS = 'bks-fonts-v1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
@@ -54,6 +54,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') { e.respondWith(fontsSWR(req)); return; }
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/audio/')) return;      // read aloud recordings: plain network, so phones can stream them
   const isApp = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
   if (req.mode === 'navigate' && !isApp) return;   // other pages, e.g. privacy.html: plain network
   e.respondWith(isApp ? pageFirst(req) : cacheFirst(req));
