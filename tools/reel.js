@@ -1,6 +1,6 @@
 /* @@REEL-JS@@ Shorts-style reading add-on. Runs inside the page's main block, just before
    start(), after the reading and accounts add-ons. Today stays as the page draws it. The Feed
-   has no filters and shows one story at a time as a card that swipes in place: left for the next story, right
+   (and Finance, when the page has it) has no filters and shows one story at a time as a card that swipes in place: left for the next story, right
    for the one before, with the card following the finger. Stories opened full screen from
    other lists swipe the same way and show a two-sentence summary first. */
 const RT={
@@ -76,36 +76,39 @@ renderSheet=function(){_reelSheet2.apply(this,arguments);
  if(reelMoreId===s.id)show(true);
  b.addEventListener('click',e=>{e.stopPropagation();const open=box.hidden;reelMoreId=open?s.id:null;show(open)});
 };
-/* Feed: one story at a time, in place */
-const fKey=()=>(st.sec||'all')+(st.favOnly?'|fav':'');
-const fIds=()=>listFor('feed').map(x=>x.id);
-function fCur(){const v=fIds();if(!v.length)return null;st.fcur=st.fcur||{};let id=st.fcur[fKey()];
- if(!v.includes(id))id=v[0];st.fcur[fKey()]=id;return id}
-const _reelFeed=R.feed;
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tab="feed"]'))st.fcur={}},true);
-R.feed=function(){st.sec='all';st.favOnly=false;const id=fCur();if(id)st.read[id]=true;
- _reelFeed.apply(this,arguments);
- const view=$('v-feed'),list=view&&view.querySelector('.list');if(!list||!id)return;
- view.querySelector('.xresume')?.remove();view.querySelector('.xprog')?.remove();view.querySelector('.chips')?.remove();
- const T_=t(),v=fIds(),i=v.indexOf(id),n=v.length,s=byId(id);
- list.outerHTML=`<article class="card slide" id="fdeck" aria-roledescription="slide" aria-label="${esc(fmt(T_.storyOf,{i:i+1,n}))}">${storyBody(s)}</article>
- <div class="deckbar"><button class="btn icon" data-fnav="-1" id="fnav-back" aria-label="${esc(T_.back)}" ${i===0?'disabled':''}>${arrow('l')}</button><span class="pos">${esc(fmt(T_.storyOf,{i:i+1,n}))}</span><button class="btn icon" data-fnav="1" id="fnav-next" aria-label="${esc(T_.next)}" ${i>=n-1?'disabled':''}>${arrow('r')}</button></div>
+/* Feed and Finance: one story at a time, in place. Each deck opens on its newest story
+   when its tab is tapped. Finance only exists when the page has a Finance tab. */
+function mkDeck(kind,o){
+ const isFeed=kind==='feed';
+ const key=()=>isFeed?(st.sec||'all')+(st.favOnly?'|fav':''):'all';
+ const ids=()=>listFor(kind).map(x=>x.id);
+ const curMap=()=>(st[o.cur]=st[o.cur]||{});
+ function cur(){const v=ids();if(!v.length)return null;const m=curMap();let id=m[key()];
+  if(!v.includes(id))id=v[0];m[key()]=id;return id}
+ const _r=R[kind];
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tab="'+kind+'"]'))st[o.cur]={}},true);
+ R[kind]=function(){if(isFeed){st.sec='all';st.favOnly=false}const id=cur();if(id)st.read[id]=true;
+  _r.apply(this,arguments);
+  const view=$(o.view),list=view&&view.querySelector('.list');if(!list||!id)return;
+  view.querySelector('.xresume')?.remove();view.querySelector('.xprog')?.remove();view.querySelector('.chips')?.remove();
+  const T_=t(),v=ids(),i=v.indexOf(id),n=v.length,s=byId(id);
+  list.outerHTML=`<article class="card slide" id="${o.deck}" aria-roledescription="slide" aria-label="${esc(fmt(T_.storyOf,{i:i+1,n}))}">${storyBody(s)}</article>
+ <div class="deckbar"><button class="btn icon" data-${o.nav}="-1" id="${o.nav}-back" aria-label="${esc(T_.back)}" ${i===0?'disabled':''}>${arrow('l')}</button><span class="pos">${esc(fmt(T_.storyOf,{i:i+1,n}))}</span><button class="btn icon" data-${o.nav}="1" id="${o.nav}-next" aria-label="${esc(T_.next)}" ${i>=n-1?'disabled':''}>${arrow('r')}</button></div>
  <p class="swipeh">${esc(rt().hint)}</p>`};
-function fGo(step){const v=fIds(),i=v.indexOf(fCur())+step;if(i<0||i>=v.length)return false;
- st.fcur[fKey()]=v[i];st.open=null;R.feed();save();return true}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fnav]');if(!b||b.disabled)return;fGo(+b.dataset.fnav);
- $(+b.dataset.fnav>0?'fnav-next':'fnav-back')?.focus({preventScroll:true})});
-(function(){
- const v=$('v-feed');if(!v)return;
+ function goTo(step){const v=ids(),i=v.indexOf(cur())+step;if(i<0||i>=v.length)return false;
+  curMap()[key()]=v[i];st.open=null;R[kind]();save();return true}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-'+o.nav+']');if(!b||b.disabled)return;const step=+b.getAttribute('data-'+o.nav);goTo(step);
+  $(step>0?o.nav+'-next':o.nav+'-back')?.focus({preventScroll:true})});
+ const v=$(o.view);if(!v)return;
  let x0=null,y0=null,drag=false,dx=0,t0=0,busy=false,card=null;
- const canGo=step=>{const L_=fIds(),i=L_.indexOf(fCur())+step;return i>=0&&i<L_.length};
+ const canGo=step=>{const L_=ids(),i=L_.indexOf(cur())+step;return i>=0&&i<L_.length};
  const back=()=>{if(!card)return;card.style.transition='transform .2s ease,opacity .2s ease';card.style.transform='';card.style.opacity=''};
- function go(step){if(reelRM()){fGo(step);return}
+ function go(step){if(reelRM()){goTo(step);return}
   busy=true;const w=innerWidth||400;
   card.style.transition='transform .16s ease-in,opacity .16s ease-in';card.style.transform=`translateX(${-step*w}px)`;card.style.opacity='0';
-  setTimeout(()=>{fGo(step);const c=$('fdeck');if(c){c.style.transition='none';c.style.transform=`translateX(${step*w*.5}px)`;c.style.opacity='0';void c.offsetWidth;
+  setTimeout(()=>{goTo(step);const c=$(o.deck);if(c){c.style.transition='none';c.style.transform=`translateX(${step*w*.5}px)`;c.style.opacity='0';void c.offsetWidth;
    c.style.transition='transform .22s ease-out,opacity .22s ease-out';c.style.transform='';c.style.opacity=''}setTimeout(()=>{busy=false},230)},160)}
- v.addEventListener('touchstart',e=>{card=e.target.closest&&e.target.closest('#fdeck');
+ v.addEventListener('touchstart',e=>{card=e.target.closest&&e.target.closest('#'+o.deck);
   if(!card||busy||e.touches.length!==1||e.target.closest('input,select,textarea')){x0=null;return}
   x0=e.touches[0].clientX;y0=e.touches[0].clientY;drag=false;dx=0;t0=Date.now()},{passive:true});
  v.addEventListener('touchmove',e=>{if(x0==null)return;const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;
@@ -118,9 +121,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fnav]');if
  v.addEventListener('touchend',end);
  v.addEventListener('touchcancel',()=>{if(x0==null)return;x0=null;drag=false;back()});
  /* a mouse drag on the card works too */
- let mx0=null;v.addEventListener('pointerdown',e=>{mx0=e.pointerType==='mouse'&&e.target.closest('#fdeck')&&!e.target.closest('button,a,summary')?[e.clientX,e.clientY]:null});
- v.addEventListener('pointerup',e=>{if(!mx0)return;const ddx=e.clientX-mx0[0],ddy=e.clientY-mx0[1];mx0=null;if(Math.abs(ddx)>50&&Math.abs(ddx)>Math.abs(ddy)*1.4)fGo(ddx<0?1:-1)});
-})();
+ let mx0=null;v.addEventListener('pointerdown',e=>{mx0=e.pointerType==='mouse'&&e.target.closest('#'+o.deck)&&!e.target.closest('button,a,summary')?[e.clientX,e.clientY]:null});
+ v.addEventListener('pointerup',e=>{if(!mx0)return;const ddx=e.clientX-mx0[0],ddy=e.clientY-mx0[1];mx0=null;if(Math.abs(ddx)>50&&Math.abs(ddx)>Math.abs(ddy)*1.4)goTo(ddx<0?1:-1)});
+}
+mkDeck('feed',{view:'v-feed',deck:'fdeck',nav:'fnav',cur:'fcur'});
+if(R.fin&&$('v-fin'))mkDeck('fin',{view:'v-fin',deck:'ndeck',nav:'nnav',cur:'ncur'});
 /* Story card extras: how long ago the story was added, and a clear label for the
    one-small-source flag (it used to borrow the "Small" text-size label). */
 const istDay=dt=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(dt)}catch(e){return dt.toISOString().slice(0,10)}};
