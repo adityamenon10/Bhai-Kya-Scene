@@ -5,7 +5,7 @@ this on every build, right after auth.py, so each daily edition keeps it.
 
     python3 -I tools/reel.py PAGE.html OUT.html
 """
-import sys, pathlib
+import sys, pathlib, base64
 HERE = pathlib.Path(__file__).resolve().parent
 ANCHOR = '\nfunction start(d){'
 
@@ -18,6 +18,11 @@ def add_reel(s):
     js = (HERE / 'reel.js').read_text(encoding='utf-8')
     i = s.index('</head>'); s = s[:i] + '<style id="reel-css">\n' + css + '</style>\n' + s[i:]
     i = s.index(ANCHOR); s = s[:i] + '\n' + js + s[i:]
+    icon = HERE.parent / 'icon-192.png'
+    if s.count('<body>') == 1 and icon.exists():
+        src = 'data:image/png;base64,' + base64.b64encode(icon.read_bytes()).decode()
+        splash = f'<div id="splash" aria-hidden="true"><img src="{src}" alt="" width="132" height="132"><b>Bhai <i>Kya</i> Scene</b></div>'
+        s = s.replace('<body>', '<body>\n' + splash, 1)
     return s, 'added swipe add-on'
 
 if __name__ == '__main__':

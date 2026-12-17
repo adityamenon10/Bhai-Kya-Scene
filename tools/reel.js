@@ -136,3 +136,6 @@ function stampCards(){document.querySelectorAll('.card').forEach(c=>{const b=c.q
 let stampQ=false;
 new MutationObserver(()=>{if(stampQ)return;stampQ=true;Promise.resolve().then(()=>{stampQ=false;stampCards()})}).observe(document.body,{childList:true,subtree:true});
 setInterval(stampCards,60000);
+
+{const sp=document.getElementById('splash');if(sp){const hide=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),400)};
+ setTimeout(hide,Math.max(300,1200-(performance.now?performance.now():0)));sp.addEventListener('click',hide)}}
