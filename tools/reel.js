@@ -122,8 +122,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fnav]');if
 })();
 /* Story card extras: how long ago the story was added, and a clear label for the
    one-small-source flag (it used to borrow the "Small" text-size label). */
-const FLAGT={en:'Only one small source',hi:'सिर्फ़ एक छोटा स्रोत',bn:'শুধু একটি ছোট সূত্র',mr:'फक्त एक छोटा स्रोत',ta:'ஒரே ஒரு சிறிய ஆதாரம்',gu:'ફક્ત એક નાનો સ્રોત',kn:'ಒಂದೇ ಒಂದು ಸಣ್ಣ ಮೂಲ',ml:'ഒരു ചെറിയ ഉറവിടം മാത്രം',or:'କେବଳ ଗୋଟିଏ ଛୋଟ ସୂତ୍ର',pa:'ਸਿਰਫ਼ ਇੱਕ ਛੋਟਾ ਸਰੋਤ',as:'কেৱল এটা সৰু উৎস'};
-const FLAGTIP={en:'This story rests on one small outlet or one post nobody else has confirmed yet.',hi:'यह ख़बर एक छोटे आउटलेट या ऐसी एक पोस्ट पर टिकी है जिसकी अभी किसी और ने पुष्टि नहीं की है।'};
 const istDay=dt=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(dt)}catch(e){return dt.toISOString().slice(0,10)}};
 function agoText(s){const lang=st.lang||'en';let rtf;try{rtf=new Intl.RelativeTimeFormat(lang==='en'?'en':lang+'-IN',{numeric:'always'})}catch(e){rtf=new Intl.RelativeTimeFormat('en',{numeric:'always'})}
  const now=Date.now();
@@ -133,8 +131,7 @@ function agoText(s){const lang=st.lang||'en';let rtf;try{rtf=new Intl.RelativeTi
 function stampCards(){document.querySelectorAll('.card').forEach(c=>{const b=c.querySelector('[data-save]'),m=c.querySelector('.cmeta');if(!b||!m)return;
   const s=byId(b.dataset.save);if(!s)return;const txt=agoText(s);let el=m.querySelector('.ago');
   if(!txt){el?.remove();return}if(!el){el=document.createElement('span');el.className='ago';m.appendChild(el)}if(el.textContent!==txt)el.textContent=txt});
- const ft=FLAGT[st.lang]||FLAGT.en,tip=FLAGTIP[st.lang]||FLAGTIP.en;
- document.querySelectorAll('.flag').forEach(f=>{if(f.textContent!==ft)f.textContent=ft;if(f.title!==tip)f.title=tip})}
+}
 let stampQ=false;
 new MutationObserver(()=>{if(stampQ)return;stampQ=true;Promise.resolve().then(()=>{stampQ=false;stampCards()})}).observe(document.body,{childList:true,subtree:true});
 setInterval(stampCards,60000);
