@@ -1,7 +1,8 @@
 /* @@REEL-JS@@ Shorts-style reading add-on. Runs inside the page's main block, just before
-   start(), after the reading and accounts add-ons. Stories open full screen, one at a time:
-   swipe left for the next story and right for the one before, with the card following the
-   finger. From Today the run goes on into the Feed for readers who are logged in. */
+   start(), after the reading and accounts add-ons. Today stays as the page draws it. The Feed
+   shows one story at a time as a card that swipes in place: left for the next story, right
+   for the one before, with the card following the finger. Stories opened full screen from
+   other lists swipe the same way and show a two-sentence summary first. */
 const RT={
  en:{start:"Swipe through today's stories",hint:'Swipe left for the next story, right to go back'},
  hi:{start:'आज की ख़बरें स्वाइप करके पढ़ें',hint:'अगली ख़बर के लिए बाएँ स्वाइप करें, पीछे जाने के लिए दाएँ'},
@@ -17,28 +18,14 @@ const RT={
 };
 const rt=()=>Object.assign({},RT.en,RT[st.lang]||{});
 const RHKEY='bks-reelhint';
+const reelSents=k=>(String(k||'').match(/[^.!?।॥]+(?:[.!?।॥]+["'”’)\]]*|$)\s*/g)||[String(k||'')]).map(x=>x).filter(x=>x.trim());
 const reelList=()=>(typeof authed==='function'&&!authed())?TODAY.slice():TODAY.concat(FEED.map(s=>s.id));
 const reelOpen=id=>{if(!byId(id))return;openSheet(id,reelList())};
 const reelRM=()=>document.documentElement.classList.contains('rm')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const _reelToday=renderToday;
-renderToday=function(){_reelToday.apply(this,arguments);
- const deck=$('deck');if(!deck||!TODAY.length)return;
- if(!$('reel-go')){const id=TODAY[Math.min(st.idx||0,TODAY.length-1)];
-  deck.insertAdjacentHTML('beforebegin',`<button type="button" class="btn pri wide reelgo" id="reel-go" data-reel="${esc(id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>${esc(rt().start)}</button>`)}
- const h=document.querySelector('#v-today .swipeh');if(h)h.textContent=rt().hint};
-if(typeof R==='object'&&R)R.today=renderToday;
 const _reelSheet=renderSheet;
 renderSheet=function(){_reelSheet.apply(this,arguments);
  if(!sheet||sheet.list.length<2)return;let seen=false;try{seen=!!localStorage.getItem(RHKEY)}catch(e){}
  if(!seen)$('sheetIn').insertAdjacentHTML('beforeend',`<p class="reelhint" id="reelhint">${esc(rt().hint)}</p>`)};
-let rpx=null,rpy=null;
-document.addEventListener('pointerdown',e=>{rpx=e.clientX;rpy=e.clientY},true);
-document.addEventListener('click',e=>{
- const b=e.target.closest('[data-reel]');if(b){e.preventDefault();reelOpen(b.dataset.reel);return}
- const d=e.target.closest('#deck');
- if(d&&!e.target.closest('button,a,summary,input,select,label')&&!(rpx!=null&&Math.hypot(e.clientX-rpx,e.clientY-rpy)>10)){
-  const id=TODAY[Math.min(st.idx||0,TODAY.length-1)];if(id)reelOpen(id)}
-});
 /* finger swipe in the full-screen story: the card follows the finger, then slides away */
 (function(){
  const sh=$('sheet'),inn=$('sheetIn');if(!sh||!inn)return;
@@ -70,7 +57,6 @@ document.addEventListener('click',e=>{
 })();
 /* Summary first: in the full-screen story only the first two sentences show, and
    "Tell me more" opens the rest of the story and the sources. */
-const reelSents=k=>(String(k||'').match(/[^.!?।॥]+(?:[.!?।॥]+["'”’)\]]*|$)\s*/g)||[String(k||'')]).map(x=>x).filter(x=>x.trim());
 let reelMoreId=null;
 const _reelSheet2=renderSheet;
 renderSheet=function(){_reelSheet2.apply(this,arguments);
@@ -90,7 +76,47 @@ renderSheet=function(){_reelSheet2.apply(this,arguments);
  if(reelMoreId===s.id)show(true);
  b.addEventListener('click',e=>{e.stopPropagation();const open=box.hidden;reelMoreId=open?s.id:null;show(open)});
 };
-/* opening the app goes straight to the swiping view, at the first unread story of the day */
-const _reelStart=start;
-start=function(){const r=_reelStart.apply(this,arguments);
- setTimeout(()=>{try{if(!sheet&&st.tab==='today'&&TODAY.length){const id=TODAY.find(i=>!st.read[i])||TODAY[0];reelOpen(id)}}catch(e){}},0);return r};
+/* Feed: one story at a time, in place */
+const fKey=()=>(st.sec||'all')+(st.favOnly?'|fav':'');
+const fIds=()=>listFor('feed').map(x=>x.id);
+function fCur(){const v=fIds();if(!v.length)return null;st.fcur=st.fcur||{};let id=st.fcur[fKey()];
+ if(!v.includes(id))id=v.find(i=>!st.read[i])||v[0];st.fcur[fKey()]=id;return id}
+const _reelFeed=R.feed;
+R.feed=function(){const id=fCur();if(id)st.read[id]=true;
+ _reelFeed.apply(this,arguments);
+ const view=$('v-feed'),list=view&&view.querySelector('.list');if(!list||!id)return;
+ view.querySelector('.xresume')?.remove();
+ const T_=t(),v=fIds(),i=v.indexOf(id),n=v.length,s=byId(id);
+ list.outerHTML=`<article class="card slide" id="fdeck" aria-roledescription="slide" aria-label="${esc(fmt(T_.storyOf,{i:i+1,n}))}">${storyBody(s)}</article>
+ <div class="deckbar"><button class="btn icon" data-fnav="-1" id="fnav-back" aria-label="${esc(T_.back)}" ${i===0?'disabled':''}>${arrow('l')}</button><span class="pos">${esc(fmt(T_.storyOf,{i:i+1,n}))}</span><button class="btn icon" data-fnav="1" id="fnav-next" aria-label="${esc(T_.next)}" ${i>=n-1?'disabled':''}>${arrow('r')}</button></div>
+ <p class="swipeh">${esc(rt().hint)}</p>`};
+function fGo(step){const v=fIds(),i=v.indexOf(fCur())+step;if(i<0||i>=v.length)return false;
+ st.fcur[fKey()]=v[i];st.open=null;R.feed();save();return true}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fnav]');if(!b||b.disabled)return;fGo(+b.dataset.fnav);
+ $(+b.dataset.fnav>0?'fnav-next':'fnav-back')?.focus({preventScroll:true})});
+(function(){
+ const v=$('v-feed');if(!v)return;
+ let x0=null,y0=null,drag=false,dx=0,t0=0,busy=false,card=null;
+ const canGo=step=>{const L_=fIds(),i=L_.indexOf(fCur())+step;return i>=0&&i<L_.length};
+ const back=()=>{if(!card)return;card.style.transition='transform .2s ease,opacity .2s ease';card.style.transform='';card.style.opacity=''};
+ function go(step){if(reelRM()){fGo(step);return}
+  busy=true;const w=innerWidth||400;
+  card.style.transition='transform .16s ease-in,opacity .16s ease-in';card.style.transform=`translateX(${-step*w}px)`;card.style.opacity='0';
+  setTimeout(()=>{fGo(step);const c=$('fdeck');if(c){c.style.transition='none';c.style.transform=`translateX(${step*w*.5}px)`;c.style.opacity='0';void c.offsetWidth;
+   c.style.transition='transform .22s ease-out,opacity .22s ease-out';c.style.transform='';c.style.opacity=''}setTimeout(()=>{busy=false},230)},160)}
+ v.addEventListener('touchstart',e=>{card=e.target.closest&&e.target.closest('#fdeck');
+  if(!card||busy||e.touches.length!==1||e.target.closest('input,select,textarea')){x0=null;return}
+  x0=e.touches[0].clientX;y0=e.touches[0].clientY;drag=false;dx=0;t0=Date.now()},{passive:true});
+ v.addEventListener('touchmove',e=>{if(x0==null)return;const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;
+  if(!drag){if(Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.2)drag=true;else{if(Math.abs(my)>12)x0=null;return}}
+  e.preventDefault();dx=mx;const ok=canGo(dx<0?1:-1);
+  card.style.transition='none';card.style.transform=`translateX(${ok?dx:dx/4}px)`;card.style.opacity=String(ok?1-Math.min(.45,Math.abs(dx)/((innerWidth||400)*1.4)):1)},{passive:false});
+ const end=()=>{if(x0==null)return;x0=null;if(!drag)return;drag=false;
+  const step=dx<0?1:-1,fast=Math.abs(dx)/Math.max(1,Date.now()-t0)>.45&&Math.abs(dx)>40;
+  if((Math.abs(dx)>(innerWidth||400)*.2||fast)&&canGo(step))go(step);else back()};
+ v.addEventListener('touchend',end);
+ v.addEventListener('touchcancel',()=>{if(x0==null)return;x0=null;drag=false;back()});
+ /* a mouse drag on the card works too */
+ let mx0=null;v.addEventListener('pointerdown',e=>{mx0=e.pointerType==='mouse'&&e.target.closest('#fdeck')&&!e.target.closest('button,a,summary')?[e.clientX,e.clientY]:null});
+ v.addEventListener('pointerup',e=>{if(!mx0)return;const ddx=e.clientX-mx0[0],ddy=e.clientY-mx0[1];mx0=null;if(Math.abs(ddx)>50&&Math.abs(ddx)>Math.abs(ddy)*1.4)fGo(ddx<0?1:-1)});
+})();
