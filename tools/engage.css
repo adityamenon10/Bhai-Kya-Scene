@@ -1,0 +1,118 @@
+/* @@ENGAGE-CSS@@ reading add-on: teasers, up next, related, reactions */
+.row .tz{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.84rem;line-height:1.3;color:var(--soft);margin:0 0 4px}
+.row .unr{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pink);margin-right:6px;vertical-align:1px}
+.list .row{content-visibility:auto;contain-intrinsic-size:auto 120px}
+.xprog{margin:-4px 0 12px}
+.xresume{margin:0 0 14px;text-align:left;justify-content:flex-start}
+.xresume b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xrx{margin:16px 0 4px}
+.xrx p{font-weight:700;font-size:.9rem;margin:0 0 8px}
+.xrx .opts{display:flex;gap:8px;flex-wrap:wrap}
+.xrx button{min-height:44px;border:var(--bw) solid var(--ink);border-radius:99px;padding:0 14px;font-weight:700;font-size:.9rem;background:var(--card);display:inline-flex;align-items:center;gap:6px}
+.xrx button span{font-size:1.15rem}
+.xrx button[aria-pressed="true"]{background:var(--yel);color:#141217;animation:xpop .32s ease-out}
+@keyframes xpop{0%{transform:scale(.9)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+.xnext{margin-top:18px;padding:12px;border:var(--bw) solid var(--ink);border-radius:14px;background:var(--card);box-shadow:4px 4px 0 var(--ink)}
+.xnext .kick2{font-family:Bangers,sans-serif;letter-spacing:1px;font-size:1.05rem;color:var(--pinkt);margin:0 0 6px}
+.xnext .peek{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;margin-bottom:10px}
+.xnext .peek .cari{border-radius:6px}
+.xnext h3{font-size:1.02rem;line-height:1.25;margin:0 0 4px}
+.xnext .w{font-size:.78rem;color:var(--soft);font-weight:700}
+.xnext .tz{font-size:.86rem;color:var(--soft);margin:4px 0 0;line-height:1.3}
+.xdone{text-align:center}
+.xdone p{margin:0 0 10px}
+.xrel{margin-top:20px}
+.xrel h2{font-size:1.1rem;margin:0 0 10px}
+.xrel .list{gap:10px}
+html.rm .xrx button[aria-pressed="true"]{animation:none}
+@media (prefers-reduced-motion:reduce){.xrx button[aria-pressed="true"]{animation:none}}
+/* @@MINIMAL-CSS@@ calmer, minimal look: hairlines instead of thick ink borders, no hard shadows,
+   more white space, one accent. The cartoons and the logo keep the comic feel. */
+:root{--bg:light-dark(#fbfbfa,#0f0f11);--card:light-dark(#ffffff,#18181b);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#6b6b73,#a1a1aa);
+ --line:light-dark(#ececee,#27272a);--fill:light-dark(#f3f3f4,#1f1f23);--hl:1px}
+html.hc{--hl:2px;--fill:light-dark(#fff,#000)}
+body{font-size:1.0625rem;line-height:1.55}
+h1,h2,h3{font-family:"Source Sans 3",var(--scripts),system-ui,sans-serif;font-weight:700;letter-spacing:-.015em}
+.app{background-image:none}
+@media(min-width:560px){.app{border-inline:var(--hl) solid var(--line)}.tabs{border-inline:var(--hl) solid var(--line)}}
+.top{border-bottom:var(--hl) solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);padding-top:calc(10px + var(--st));padding-bottom:10px}
+.logo{font-size:1.45rem;letter-spacing:.05em}
+.pill{border:0;background:var(--fill);padding:5px 11px}
+main{padding-top:20px}
+.tabs{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:var(--hl) solid var(--line)}
+.tab{font-weight:600}
+.tab[aria-current=page]{color:var(--pinkt)}
+.tab[aria-current=page] .tbg{fill:color-mix(in srgb,var(--pink) 16%,transparent)}
+.tab[aria-current=page] .ink{stroke:var(--pinkt)}
+.kick{background:none;color:var(--pinkt);transform:none;padding:0;font:700 .875rem/1.2 "Source Sans 3",var(--scripts),sans-serif;letter-spacing:0}
+.hero{margin-bottom:6px}
+.hero h1{font-size:1.65rem;margin-top:6px;line-height:1.12}
+.upd{border:0;background:var(--fill);border-radius:12px;font-weight:600;color:var(--soft);padding:10px 12px}
+.vh{margin:6px 0 14px}
+.vh h1{font-size:1.85rem}
+.meter{border:0;height:6px;background:var(--line)}
+.prog{font-weight:600;color:var(--soft)}
+.card{border:var(--hl) solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:18px;padding:14px}
+html.hc .card{border-color:var(--ink)}
+.card h2{font-size:1.4rem;line-height:1.2}
+.cari{border-radius:12px}
+.tagc{background:var(--fill);color:var(--ink);font-weight:700}
+.tagc.tea{background:color-mix(in srgb,var(--pink) 14%,transparent);color:var(--pinkt)}
+.newb{border:0;background:color-mix(in srgb,var(--yel) 55%,transparent)}
+.btn{border:var(--hl) solid var(--line);font-weight:600;background:var(--card)}
+.btn.pri{border-color:var(--ink)}
+.btn.on{background:var(--pinkt);border-color:var(--pinkt)}
+html.hc .btn,html.hc .chip,html.hc .opt,html.hc .row,html.hc .box,html.hc .sec,html.hc .scell{border-color:var(--ink)}
+.chip{border:0;background:var(--fill);font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.list{gap:0}
+.row{border:0;border-bottom:var(--hl) solid var(--line);border-radius:0;box-shadow:none;background:transparent;padding:14px 0;grid-template-columns:92px minmax(0,1fr);gap:14px}
+.list .row:first-child{padding-top:4px}
+.row .cari{border-radius:10px}
+.row h3{font-size:1.02rem;line-height:1.3}
+.row .tz{font-size:.875rem}
+.row .unr{width:7px;height:7px;vertical-align:2px}
+.sgrid{gap:8px}
+.scell{border:0;background:var(--fill);border-radius:14px}
+.box{border:var(--hl) solid var(--line);border-radius:18px;padding:16px;margin-top:26px}
+.figs div{border:0;background:var(--fill)}
+.opt{border:var(--hl) solid var(--line);font-weight:500}
+.sec{border:var(--hl) solid var(--line);border-radius:18px}
+.seg{border:0;background:var(--fill)}
+.seg button{border-radius:99px}
+.sw{border:0;background:var(--line)}
+.sw::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw[aria-checked=true]{background:var(--pinkt)}
+.item select{border:var(--hl) solid var(--line)}
+.signb,.field input{border:var(--hl) solid var(--line)}
+.demo{border:0;background:var(--fill)}
+.sheet .bar{border-bottom:var(--hl) solid var(--line)}
+.sheet .in{padding-top:calc(8px + var(--st))}
+.deckbar .btn.icon{background:var(--fill);border-color:transparent}
+.xrx button{border:var(--hl) solid var(--line);font-weight:600}
+.xrx button[aria-pressed="true"]{background:color-mix(in srgb,var(--pink) 14%,var(--card));border-color:var(--pinkt);color:var(--ink)}
+.xnext{border:var(--hl) solid var(--line);box-shadow:none;border-radius:18px;background:var(--card)}
+.xnext .kick2{font:700 .875rem/1.2 "Source Sans 3",var(--scripts),sans-serif;letter-spacing:0}
+.xrel h2{font-size:1.05rem;color:var(--soft)}
+/* @@THEME-CSS@@ font and colours: Plus Jakarta Sans everywhere, warm white or near-black ground, saffron accent */
+:root{--bg:light-dark(#f8f7f4,#0e0f12);--card:light-dark(#ffffff,#17181c);--ink:light-dark(#1c1917,#f5f5f4);--soft:light-dark(#6b6560,#a8a29e);
+ --line:light-dark(#ebe8e3,#26272c);--fill:light-dark(#f2f0ec,#1e1f24);
+ --pink:light-dark(#ea580c,#fb923c);--pinkt:light-dark(#c2410c,#fdba74);--yel:light-dark(#fed7aa,#fdba74);
+ --up:light-dark(#15803d,#4ade80);--down:light-dark(#b91c1c,#f87171);
+ --ui:"Plus Jakarta Sans",var(--scripts),system-ui,-apple-system,sans-serif}
+html.hc{--ink:light-dark(#000,#fff);--soft:light-dark(#1d1b20,#ecebee);--line:light-dark(#141217,#f3efe6);--bg:light-dark(#fff,#000);--card:light-dark(#fff,#000);--pinkt:light-dark(#9a3412,#fed7aa);--fill:light-dark(#fff,#000)}
+body,button,select,input{font-family:var(--ui)}
+body{font-size:1rem;line-height:1.6}
+h1,h2,h3,.figs b{font-family:var(--ui);font-weight:800;letter-spacing:-.025em}
+.logo{font:800 1.3rem/1 var(--ui);letter-spacing:-.03em}
+.logo i{color:var(--pink)}
+.kick,.xnext .kick2{font-family:var(--ui);font-weight:700;color:var(--pinkt)}
+.tab{font-family:var(--ui);font-weight:600;font-size:.7rem}
+.btn,.chip,.seg button,.opt{font-family:var(--ui)}
+.tagc{font-weight:700}
+.btn.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+html.hc .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.meter i{background:var(--pink)}
+.toast{background:var(--ink);color:var(--bg);font-family:var(--ui)}
+:is(button,a,select,input,summary):focus-visible{outline-color:var(--pink)}
