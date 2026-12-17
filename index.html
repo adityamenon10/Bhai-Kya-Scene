@@ -304,31 +304,6 @@ html.hc .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .toast{background:var(--ink);color:var(--bg);font-family:var(--ui)}
 :is(button,a,select,input,summary):focus-visible{outline-color:var(--pink)}
 </style>
-<meta name="description" content="India, but stranger: weird but true stories from Indian cities, towns and villages, plus Tea.">
-<meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
-<meta name="application-name" content="Bhai Kya Scene">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bhai Kya Scene">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-<style id="pwa-css">
-html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-@media (display-mode:standalone){body{overscroll-behavior-y:none}}
-#pwa-tip{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom) + var(--pwa-tip-lift,0px));z-index:9999;
- max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center;padding:12px 12px 12px 14px;border:1px solid #ebe8e3;border-radius:16px;
- background:#fff;color:#141217;box-shadow:0 6px 24px rgba(0,0,0,.18);font:600 15px/1.35 system-ui,-apple-system,sans-serif}
-#pwa-tip p{margin:0;flex:1}
-#pwa-tip b{font-weight:800}
-#pwa-tip button{min-height:44px;border:2px solid #ea580c;border-radius:99px;background:#ea580c;color:#fff;font:800 14px system-ui,sans-serif;padding:0 14px;cursor:pointer}
-#pwa-tip button.x{background:transparent;min-width:44px;padding:0}
-#pwa-tip svg{flex:none}
-</style>
 <style id="auth-css">
 /* @@AUTH-CSS@@ accounts add-on: the log in / sign up pop-up, locked tabs, Me tab account */
 .agate{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:color-mix(in srgb,var(--ink) 42%,transparent)}
@@ -364,6 +339,31 @@ html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .ag-acct .acts{display:flex;gap:8px;flex-wrap:wrap}
 .ag-del{margin:12px 0 0;padding:0;color:var(--down)}
 </style>
+<meta name="description" content="India, but stranger: weird but true stories from Indian cities, towns and villages, plus Tea.">
+<meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
+<meta name="application-name" content="Bhai Kya Scene">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bhai Kya Scene">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<style id="pwa-css">
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+@media (display-mode:standalone){body{overscroll-behavior-y:none}}
+#pwa-tip{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom) + var(--pwa-tip-lift,0px));z-index:9999;
+ max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center;padding:12px 12px 12px 14px;border:1px solid #ebe8e3;border-radius:16px;
+ background:#fff;color:#141217;box-shadow:0 6px 24px rgba(0,0,0,.18);font:600 15px/1.35 system-ui,-apple-system,sans-serif}
+#pwa-tip p{margin:0;flex:1}
+#pwa-tip b{font-weight:800}
+#pwa-tip button{min-height:44px;border:2px solid #ea580c;border-radius:99px;background:#ea580c;color:#fff;font:800 14px system-ui,sans-serif;padding:0 14px;cursor:pointer}
+#pwa-tip button.x{background:transparent;min-width:44px;padding:0}
+#pwa-tip svg{flex:none}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="cht" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.2" fill="var(--pink)" opacity=".22"/></pattern></defs></svg>
@@ -392,7 +392,9 @@ html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
  1) NEW STORIES: add one object per new story on its own line, directly ABOVE the marker line
     that reads @@NEW-STORIES-ABOVE@@. Never edit or reorder the stories above it.
     Shape: {id:'w94',g:'State or All India',s:'cities'|'towns'|'tea',w:'Place, State',l:1-5 weirdness,
-     h:'headline',k:'what happened',y:'why it matters',m:"what's confirmed",r:[['Outlet','https://...']],
+     h:'headline',k:'the whole story, 5 to 7 sentences: what happened, with the real reported details (who, where, when, numbers, what people said, what happens next)',
+     y:'' (always leave empty: the page has no "why it matters" part any more; anything worth saying goes in k),
+     m:"what's confirmed",r:[['Outlet','https://...']],
      f:1 only if it rests on one small outlet or one unverified post,
      d:'YYYY-MM-DD' (the day it was added), c:[face,prop,prop,'WORD',pose] (its cartoon; pose is optional; see the caricature notes: FACES, POSES, PROPS),
      t:{hi:{w,h,k,y,m},bn:{...},mr,ta,gu,kn,ml,or,pa,as} (all 10 translations, same five keys)}
@@ -742,8 +744,8 @@ function storyBody(s,{full=false}={}){
  return `${caricature(s.c,p.h,s.id,s.s)}
  <div class="cmeta"><span class="tagc${s.s==='tea'?' tea':''}">${esc(secName(s.s))}</span>${isNew?`<span class="newb">${esc(T_.newBadge)}</span>`:''}<span>${esc(p.w)}</span>${chilis(s.l)}</div>
  <h2 ${full?'id="sheet-h"':''}>${esc(p.h)}</h2>
- <p>${esc(p.k)}</p>
- ${st.open===s.id||full?`<p><span class="lbl">${esc(T_.why)}</span> ${esc(p.y)}</p><p><span class="lbl">${esc(T_.conf)}</span> ${esc(p.m)}</p>${s.f?`<span class="flag">${esc(T_.small)}</span>`:''}<p class="src">${esc(s.r.length>1?fmt(T_.srcN,{n:s.r.length}):T_.src1)}: ${src}</p>`:''}
+ <p>${esc(p.k)}</p>${p.y?`<p>${esc(p.y)}</p>`:''}
+ ${st.open===s.id||full?`<p><span class="lbl">${esc(T_.conf)}</span> ${esc(p.m)}</p>${s.f?`<span class="flag">${esc(T_.small)}</span>`:''}<p class="src">${esc(s.r.length>1?fmt(T_.srcN,{n:s.r.length}):T_.src1)}: ${src}</p>`:''}
  <div class="acts">
   ${full?'':`<button class="btn" data-more="${s.id}" aria-expanded="${st.open===s.id}">${esc(st.open===s.id?T_.less:T_.more)}</button>`}
   <button class="btn icon${st.saved[s.id]?' on':''}" data-save="${s.id}" aria-pressed="${!!st.saved[s.id]}" aria-label="${esc(st.saved[s.id]?T_.saved:T_.save)}">${ico.save(!!st.saved[s.id])}</button>
