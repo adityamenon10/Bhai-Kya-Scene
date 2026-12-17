@@ -2,7 +2,7 @@
 """Add the Shorts-style reading add-on (reel.css and reel.js, next to this file) to a
 Bhai Kya Scene page that already has the reading and accounts add-ons. make_pwa.py calls
 this on every build, right after auth.py, so each daily edition keeps it.
-It also adds the launch screen (the app logo on black, inlined from icon-192.png) and
+It also adds the launch screen (the app logo in black and white on a black screen, inlined from splash-logo.png) and
 turns off double-tap zoom (reel.css).
 
     python3 -I tools/reel.py PAGE.html OUT.html
@@ -20,7 +20,8 @@ def add_reel(s):
     js = (HERE / 'reel.js').read_text(encoding='utf-8')
     i = s.index('</head>'); s = s[:i] + '<style id="reel-css">\n' + css + '</style>\n' + s[i:]
     i = s.index(ANCHOR); s = s[:i] + '\n' + js + s[i:]
-    icon = HERE.parent / 'icon-192.png'
+    icon = HERE.parent / 'splash-logo.png'
+    if not icon.exists(): icon = HERE.parent / 'icon-192.png'
     if s.count('<body>') == 1 and icon.exists():
         src = 'data:image/png;base64,' + base64.b64encode(icon.read_bytes()).decode()
         splash = f'<div id="splash" aria-hidden="true"><img src="{src}" alt="" width="132" height="132"></div>'
