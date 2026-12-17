@@ -9,8 +9,6 @@
 .rmbtn{margin:10px 0 2px}
 .cmeta .ago{color:var(--soft);font-size:.8125rem}
 html{touch-action:manipulation}
-#splash{position:fixed;inset:0;z-index:99999;background:#ea580c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .35s ease}
+#splash{position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .35s ease}
 #splash img{width:132px;height:132px;border-radius:30px}
-#splash b{color:#fff;font-size:1.9rem;font-weight:800;letter-spacing:-.01em}
-#splash b i{font-style:normal;color:#141217}
 #splash.out{opacity:0;pointer-events:none}

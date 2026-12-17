@@ -21,7 +21,7 @@ def add_reel(s):
     icon = HERE.parent / 'icon-192.png'
     if s.count('<body>') == 1 and icon.exists():
         src = 'data:image/png;base64,' + base64.b64encode(icon.read_bytes()).decode()
-        splash = f'<div id="splash" aria-hidden="true"><img src="{src}" alt="" width="132" height="132"><b>Bhai <i>Kya</i> Scene</b></div>'
+        splash = f'<div id="splash" aria-hidden="true"><img src="{src}" alt="" width="132" height="132"></div>'
         s = s.replace('<body>', '<body>\n' + splash, 1)
     return s, 'added swipe add-on'
 
