@@ -2,6 +2,8 @@
 """Add the Shorts-style reading add-on (reel.css and reel.js, next to this file) to a
 Bhai Kya Scene page that already has the reading and accounts add-ons. make_pwa.py calls
 this on every build, right after auth.py, so each daily edition keeps it.
+It also adds the launch screen (the app logo on black, inlined from icon-192.png) and
+turns off double-tap zoom (reel.css).
 
     python3 -I tools/reel.py PAGE.html OUT.html
 """
