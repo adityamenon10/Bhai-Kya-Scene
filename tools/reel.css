@@ -4,3 +4,6 @@
 .reelgo svg{width:18px;height:18px}
 #deck{cursor:pointer}
 .reelhint{position:sticky;bottom:calc(12px + var(--sb,0px));z-index:3;display:block;width:max-content;max-width:92%;margin:14px auto 0;background:var(--ink);color:var(--bg);border-radius:99px;padding:9px 16px;font-weight:700;font-size:.875rem;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+/* summary first, the rest behind Read more */
+.rmore[hidden]{display:none}
+.rmbtn{margin:10px 0 2px}

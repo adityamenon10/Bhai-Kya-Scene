@@ -68,3 +68,29 @@ document.addEventListener('click',e=>{
  document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'&&e.target.closest&&e.target.closest('#sheet'))px=null},true);
  document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&sheet)seen()});
 })();
+/* Summary first: in the full-screen story only the first two sentences show, and
+   "Tell me more" opens the rest of the story and the sources. */
+const reelSents=k=>(String(k||'').match(/[^.!?।॥]+(?:[.!?।॥]+["'”’)\]]*|$)\s*/g)||[String(k||'')]).map(x=>x).filter(x=>x.trim());
+let reelMoreId=null;
+const _reelSheet2=renderSheet;
+renderSheet=function(){_reelSheet2.apply(this,arguments);
+ if(!sheet)return;const s=byId(sheet.id),card=$('scard');if(!s||!card)return;
+ const h=card.querySelector('h2');const kp=h&&h.nextElementSibling;if(!kp||kp.tagName!=='P')return;
+ const parts=reelSents(kp.textContent),sum=parts.slice(0,2).join('').trim(),rest=parts.slice(2).join('').trim();
+ const acts=card.querySelector(':scope > .acts');const moved=[];let n=kp.nextElementSibling;
+ while(n&&n!==acts){moved.push(n);n=n.nextElementSibling}
+ if(!rest&&!moved.length)return;
+ kp.textContent=sum;
+ const box=document.createElement('div');box.className='rmore';box.id='rmore';box.hidden=true;
+ if(rest){const p=document.createElement('p');p.textContent=rest;box.appendChild(p)}
+ moved.forEach(x=>box.appendChild(x));
+ const T_=t(),b=document.createElement('button');b.type='button';b.className='btn wide rmbtn';b.id='rmbtn';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','rmore');b.textContent=T_.more;
+ kp.after(box);box.before(b);
+ const show=open=>{box.hidden=!open;b.setAttribute('aria-expanded',String(open));b.textContent=open?T_.less:T_.more;if(open)box.after(b);else box.before(b)};
+ if(reelMoreId===s.id)show(true);
+ b.addEventListener('click',e=>{e.stopPropagation();const open=box.hidden;reelMoreId=open?s.id:null;show(open)});
+};
+/* opening the app goes straight to the swiping view, at the first unread story of the day */
+const _reelStart=start;
+start=function(){const r=_reelStart.apply(this,arguments);
+ setTimeout(()=>{try{if(!sheet&&st.tab==='today'&&TODAY.length){const id=TODAY.find(i=>!st.read[i])||TODAY[0];reelOpen(id)}}catch(e){}},0);return r};

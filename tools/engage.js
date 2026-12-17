@@ -1,6 +1,6 @@
 /* @@ENGAGE-JS@@ reading add-on. Runs inside the page's main block, just before start().
    Adds: story teasers in lists, an unread dot, a reading meter and "pick up where you left off"
-   in the feed, and at the end of every story an "Up next" preview, quick reactions and
+   in the feed, and at the end of every story an "Up next" preview and
    "More from" the same state. Everything stays on this device. */
 const XT={
  en:{up:'Up next',nextB:'Read next story',more:'More from {g}',caught:"You've read every story in this list.",keep:'Keep reading in the feed',rq:'How did this one land?',lol:'Funny',wow:'Wild',meh:'Meh',resume:'Pick up where you left off',unread:'{n} unread'},
@@ -47,8 +47,7 @@ renderSheet=function(){_rSheet();if(!sheet)return;const T_=t(),X=xt(),s=byId(she
  st.rx=st.rx||{};const my=st.rx[s.id];
  const nid=xNextId(),n=nid&&byId(nid);
  const rel=S.filter(x=>x.g===s.g&&x.id!==s.id&&x.id!==nid).sort((a,b)=>(!!st.read[a.id]-!!st.read[b.id])||byDate(a,b)).slice(0,3);
- const html=`<section class="xrx" aria-label="${esc(X.rq)}"><p>${esc(X.rq)}</p><div class="opts">${RX.map(([k,e])=>`<button data-xrx="${k}" aria-pressed="${my===k}"><span aria-hidden="true">${e}</span>${esc(X[k])}</button>`).join('')}</div></section>
- ${n?`<section class="xnext" aria-label="${esc(X.up)}"><p class="kick2">${esc(X.up)}</p><div class="peek">${caricature(n.c,'',n.id,n.s)}<div><span class="w">${esc(tx(n).w)}</span><h3>${esc(tx(n).h)}</h3>${chilis(n.l)}<p class="tz">${esc(teaser(n))}</p></div></div><button class="btn pri wide" data-xnext="${n.id}">${esc(X.nextB)} ${arrow('r')}</button></section>`
+ const html=`${n?`<section class="xnext" aria-label="${esc(X.up)}"><p class="kick2">${esc(X.up)}</p><div class="peek">${caricature(n.c,'',n.id,n.s)}<div><span class="w">${esc(tx(n).w)}</span><h3>${esc(tx(n).h)}</h3>${chilis(n.l)}<p class="tz">${esc(teaser(n))}</p></div></div><button class="btn pri wide" data-xnext="${n.id}">${esc(X.nextB)} ${arrow('r')}</button></section>`
  :`<section class="xnext xdone"><p class="kick2">${esc(X.caught)}</p><p class="sub">${esc(T_.upd)}</p>${st.tab!=='feed'?`<button class="btn pri wide" data-xfeed="1">${esc(X.keep)}</button>`:''}</section>`}
  ${rel.length?`<section class="xrel"><h2>${esc(fmt(X.more,{g:gName(s.g)}))}</h2><div class="list">${rel.map(row).join('').replace(/data-open=/g,'data-xrel=')}</div></section>`:''}`;
  const c=$('scard');if(c)c.insertAdjacentHTML('afterend',html);
