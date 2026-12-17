@@ -1,0 +1,6 @@
+/* @@REEL-CSS@@ Shorts-style reading: one story at a time, swipe for the next */
+#sheetIn{touch-action:pan-y;will-change:transform}
+.reelgo{margin:12px 0 6px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-size:1rem}
+.reelgo svg{width:18px;height:18px}
+#deck{cursor:pointer}
+.reelhint{position:sticky;bottom:calc(12px + var(--sb,0px));z-index:3;display:block;width:max-content;max-width:92%;margin:14px auto 0;background:var(--ink);color:var(--bg);border-radius:99px;padding:9px 16px;font-weight:700;font-size:.875rem;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.18)}

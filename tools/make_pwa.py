@@ -108,6 +108,9 @@ def build(src, out):
     spec2 = importlib.util.spec_from_file_location('auth', pathlib.Path(__file__).resolve().parent / 'auth.py')
     auth = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(auth)
     s, note = auth.add_auth(s, live=True); notes.append(note)
+    spec3 = importlib.util.spec_from_file_location('reel', pathlib.Path(__file__).resolve().parent / 'reel.py')
+    reel = importlib.util.module_from_spec(spec3); spec3.loader.exec_module(reel)
+    s, note = reel.add_reel(s); notes.append(note)
     i = s.index('</head>'); s = s[:i] + HEAD + s[i:]
     i = s.rindex('</body>'); s = s[:i] + TAIL + s[i:]
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
