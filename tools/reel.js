@@ -144,3 +144,47 @@ setInterval(stampCards,60000);
 
 {const sp=document.getElementById('splash');if(sp){const hide=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),400)};
  setTimeout(hide,Math.max(300,1200-(performance.now?performance.now():0)));sp.addEventListener('click',hide)}}
+/* @@SAVED-TAB@@ The States tab is gone. In its place a Saved tab lists the stories the reader
+   saved, newest first; tapping one opens it full screen and swipes through the saved ones.
+   The Me tab no longer lists saved stories or favourite states. Saved asks readers to log
+   in, as States did. Stories still carry their g (state) field; nothing shows it as a tab. */
+{const SVT={en:{tSaved:'Saved',svSub:'Stories you saved to read again'},
+ hi:{tSaved:'सेव',svSub:'दोबारा पढ़ने के लिए सेव की गई ख़बरें'},
+ bn:{tSaved:'সেভ',svSub:'আবার পড়ার জন্য সেভ করা খবর'},
+ mr:{tSaved:'सेव्ह',svSub:'पुन्हा वाचण्यासाठी सेव्ह केलेल्या बातम्या'},
+ ta:{tSaved:'சேமித்தவை',svSub:'மீண்டும் படிக்க நீங்கள் சேமித்த கதைகள்'},
+ gu:{tSaved:'સેવ',svSub:'ફરી વાંચવા માટે સેવ કરેલી વાતો'},
+ kn:{tSaved:'ಉಳಿಸಿದ್ದು',svSub:'ಮತ್ತೆ ಓದಲು ನೀವು ಉಳಿಸಿದ ಸುದ್ದಿಗಳು'},
+ ml:{tSaved:'സേവ്',svSub:'വീണ്ടും വായിക്കാൻ സേവ് ചെയ്ത കഥകൾ'},
+ or:{tSaved:'ସେଭ୍',svSub:'ପୁଣି ପଢ଼ିବା ପାଇଁ ସେଭ୍ କରିଥିବା କାହାଣୀ'},
+ pa:{tSaved:'ਸੇਵ',svSub:'ਦੁਬਾਰਾ ਪੜ੍ਹਨ ਲਈ ਸੇਵ ਕੀਤੀਆਂ ਖ਼ਬਰਾਂ'},
+ as:{tSaved:'ছেভ',svSub:'আকৌ পঢ়িবলৈ ছেভ কৰা কাহিনী'}};
+ for(const l in SVT)if(T[l])Object.assign(T[l],SVT[l]);
+ const GP={en:"Today's stories are free. Make a free account to open the Feed, Tea, Finance and your saved stories.",
+ hi:'आज की ख़बरें मुफ़्त हैं। फ़ीड, टी, फ़ाइनेंस और सेव की गई ख़बरें खोलने के लिए मुफ़्त अकाउंट बनाएँ।',
+ bn:'আজকের খবর ফ্রি। ফিড, টি, ফিনান্স আর সেভ করা খবর খুলতে একটা ফ্রি অ্যাকাউন্ট খুলুন।',
+ mr:'आजच्या बातम्या मोफत आहेत. फीड, टी, फायनान्स आणि सेव्ह केलेल्या बातम्या उघडण्यासाठी मोफत खाते तयार करा.',
+ ta:'இன்றைய செய்திகள் இலவசம். ஃபீட், டீ, நிதி, சேமித்த கதைகளைத் திறக்க இலவசக் கணக்கு தொடங்குங்கள்.',
+ gu:'આજના સમાચાર મફત છે. ફીડ, ટી, ફાઇનાન્સ અને સેવ કરેલી વાતો ખોલવા મફત એકાઉન્ટ બનાવો.',
+ kn:'ಇಂದಿನ ಸುದ್ದಿಗಳು ಉಚಿತ. ಫೀಡ್, ಟೀ, ಹಣಕಾಸು ಮತ್ತು ಉಳಿಸಿದ ಸುದ್ದಿಗಳನ್ನು ತೆರೆಯಲು ಉಚಿತ ಖಾತೆ ಮಾಡಿ.',
+ ml:'ഇന്നത്തെ വാർത്തകൾ സൗജന്യമാണ്. ഫീഡ്, ടീ, ഫിനാൻസ്, സേവ് ചെയ്ത കഥകൾ എന്നിവ തുറക്കാൻ സൗജന്യ അക്കൗണ്ട് ഉണ്ടാക്കൂ.',
+ or:'ଆଜିର ଖବର ମାଗଣା। ଫିଡ୍, ଟି, ଫାଇନାନ୍ସ ଓ ସେଭ୍ କରିଥିବା କାହାଣୀ ଖୋଲିବାକୁ ଏକ ମାଗଣା ଆକାଉଣ୍ଟ ତିଆରି କରନ୍ତୁ।',
+ pa:'ਅੱਜ ਦੀਆਂ ਖ਼ਬਰਾਂ ਮੁਫ਼ਤ ਹਨ। ਫ਼ੀਡ, ਟੀ, ਫਾਇਨੈਂਸ ਅਤੇ ਸੇਵ ਕੀਤੀਆਂ ਖ਼ਬਰਾਂ ਖੋਲ੍ਹਣ ਲਈ ਮੁਫ਼ਤ ਖਾਤਾ ਬਣਾਓ।',
+ as:'আজিৰ খবৰ বিনামূলীয়া। ফিড, টি, ফাইনেন্স আৰু ছেভ কৰা কাহিনী খুলিবলৈ এটা বিনামূলীয়া একাউণ্ট খোলক।'};
+ if(typeof AT!=='undefined')for(const l in GP)if(AT[l])AT[l].gateP=GP[l];
+ ico.saved='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v24l-7-5-7 5z" class="tbg"/><path d="M9 4h14v24l-7-5-7 5z" class="ink" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="12" r="2.6" class="pinkf"/></svg>';
+ const si=TABS.indexOf('states');if(si>=0)TABS.splice(si,1,'saved');else if(!TABS.includes('saved'))TABS.splice(TABS.indexOf('me'),0,'saved');
+ if(typeof GATED!=='undefined'){const gi=GATED.indexOf('states');if(gi>=0)GATED.splice(gi,1,'saved');else if(!GATED.includes('saved'))GATED.push('saved')}
+ if(!$('v-saved')){const sec=document.createElement('section');sec.className='view';sec.id='v-saved';sec.hidden=true;$('v-me').before(sec)}
+ if($('v-states'))$('v-states').hidden=true;
+ const savedList=()=>S.filter(s=>st.saved[s.id]).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||IDX.get(a.id)-IDX.get(b.id));
+ R.saved=function(){const T_=t(),v=savedList();
+  $('v-saved').innerHTML=`<div class="vh"><div><h1>${esc(T_.savedH)}</h1><p class="sub">${esc(v.length?fmt(T_.stories,{n:v.length}):T_.svSub)}</p></div></div>
+  <div class="list">${v.length?v.map(row).join(''):`<p class="empty">${esc(T_.savedNone)}</p>`}</div>`;
+  if(typeof xRows==='function')xRows($('v-saved'))};
+ document.addEventListener('click',e=>{if(st.tab!=='saved')return;const b=e.target.closest&&e.target.closest('button[data-open]');
+  if(!b||!$('v-saved').contains(b))return;e.stopImmediatePropagation();openSheet(b.dataset.open,savedList().map(s=>s.id))},true);
+ const _rMeSv=R.me;R.me=function(){_rMeSv();const T_=t();
+  $('v-me').querySelectorAll('section.sec').forEach(sec=>{const h=sec.querySelector('h2');if(h&&(h.textContent===T_.savedH||h.textContent===T_.favH))sec.remove()})};
+ if(st.tab==='states'){st.tab='saved';if(typeof authed==='function'&&!authed())st.tab='today'}
+}
