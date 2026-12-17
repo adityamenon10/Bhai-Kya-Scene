@@ -1,6 +1,6 @@
 /* @@REEL-JS@@ Shorts-style reading add-on. Runs inside the page's main block, just before
    start(), after the reading and accounts add-ons. Today stays as the page draws it. The Feed
-   shows one story at a time as a card that swipes in place: left for the next story, right
+   has no filters and shows one story at a time as a card that swipes in place: left for the next story, right
    for the one before, with the card following the finger. Stories opened full screen from
    other lists swipe the same way and show a two-sentence summary first. */
 const RT={
@@ -82,10 +82,10 @@ const fIds=()=>listFor('feed').map(x=>x.id);
 function fCur(){const v=fIds();if(!v.length)return null;st.fcur=st.fcur||{};let id=st.fcur[fKey()];
  if(!v.includes(id))id=v.find(i=>!st.read[i])||v[0];st.fcur[fKey()]=id;return id}
 const _reelFeed=R.feed;
-R.feed=function(){const id=fCur();if(id)st.read[id]=true;
+R.feed=function(){st.sec='all';st.favOnly=false;const id=fCur();if(id)st.read[id]=true;
  _reelFeed.apply(this,arguments);
  const view=$('v-feed'),list=view&&view.querySelector('.list');if(!list||!id)return;
- view.querySelector('.xresume')?.remove();
+ view.querySelector('.xresume')?.remove();view.querySelector('.chips')?.remove();
  const T_=t(),v=fIds(),i=v.indexOf(id),n=v.length,s=byId(id);
  list.outerHTML=`<article class="card slide" id="fdeck" aria-roledescription="slide" aria-label="${esc(fmt(T_.storyOf,{i:i+1,n}))}">${storyBody(s)}</article>
  <div class="deckbar"><button class="btn icon" data-fnav="-1" id="fnav-back" aria-label="${esc(T_.back)}" ${i===0?'disabled':''}>${arrow('l')}</button><span class="pos">${esc(fmt(T_.storyOf,{i:i+1,n}))}</span><button class="btn icon" data-fnav="1" id="fnav-next" aria-label="${esc(T_.next)}" ${i>=n-1?'disabled':''}>${arrow('r')}</button></div>
@@ -120,3 +120,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fnav]');if
  let mx0=null;v.addEventListener('pointerdown',e=>{mx0=e.pointerType==='mouse'&&e.target.closest('#fdeck')&&!e.target.closest('button,a,summary')?[e.clientX,e.clientY]:null});
  v.addEventListener('pointerup',e=>{if(!mx0)return;const ddx=e.clientX-mx0[0],ddy=e.clientY-mx0[1];mx0=null;if(Math.abs(ddx)>50&&Math.abs(ddx)>Math.abs(ddy)*1.4)fGo(ddx<0?1:-1)});
 })();
+/* Story card extras: how long ago the story was added, and a clear label for the
+   one-small-source flag (it used to borrow the "Small" text-size label). */
+const FLAGT={en:'Only one small source',hi:'सिर्फ़ एक छोटा स्रोत',bn:'শুধু একটি ছোট সূত্র',mr:'फक्त एक छोटा स्रोत',ta:'ஒரே ஒரு சிறிய ஆதாரம்',gu:'ફક્ત એક નાનો સ્રોત',kn:'ಒಂದೇ ಒಂದು ಸಣ್ಣ ಮೂಲ',ml:'ഒരു ചെറിയ ഉറവിടം മാത്രം',or:'କେବଳ ଗୋଟିଏ ଛୋଟ ସୂତ୍ର',pa:'ਸਿਰਫ਼ ਇੱਕ ਛੋਟਾ ਸਰੋਤ',as:'কেৱল এটা সৰু উৎস'};
+const FLAGTIP={en:'This story rests on one small outlet or one post nobody else has confirmed yet.',hi:'यह ख़बर एक छोटे आउटलेट या ऐसी एक पोस्ट पर टिकी है जिसकी अभी किसी और ने पुष्टि नहीं की है।'};
+const istDay=dt=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(dt)}catch(e){return dt.toISOString().slice(0,10)}};
+function agoText(s){const lang=st.lang||'en';let rtf;try{rtf=new Intl.RelativeTimeFormat(lang==='en'?'en':lang+'-IN',{numeric:'always'})}catch(e){rtf=new Intl.RelativeTimeFormat('en',{numeric:'always'})}
+ const now=Date.now();
+ if(s.at){const t0=Date.parse(s.at);if(!isNaN(t0)){const m=Math.max(0,Math.round((now-t0)/60000));
+  if(m<60)return rtf.format(-Math.max(1,m),'minute');const h=Math.round(m/60);if(h<24)return rtf.format(-h,'hour');return rtf.format(-Math.round(h/24),'day')}}
+ return ''}
+function stampCards(){document.querySelectorAll('.card').forEach(c=>{const b=c.querySelector('[data-save]'),m=c.querySelector('.cmeta');if(!b||!m)return;
+  const s=byId(b.dataset.save);if(!s)return;const txt=agoText(s);let el=m.querySelector('.ago');
+  if(!txt){el?.remove();return}if(!el){el=document.createElement('span');el.className='ago';m.appendChild(el)}if(el.textContent!==txt)el.textContent=txt});
+ const ft=FLAGT[st.lang]||FLAGT.en,tip=FLAGTIP[st.lang]||FLAGTIP.en;
+ document.querySelectorAll('.flag').forEach(f=>{if(f.textContent!==ft)f.textContent=ft;if(f.title!==tip)f.title=tip})}
+let stampQ=false;
+new MutationObserver(()=>{if(stampQ)return;stampQ=true;Promise.resolve().then(()=>{stampQ=false;stampCards()})}).observe(document.body,{childList:true,subtree:true});
+setInterval(stampCards,60000);

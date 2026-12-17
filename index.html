@@ -349,6 +349,7 @@ html.hc .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 /* summary first, the rest behind Read more */
 .rmore[hidden]{display:none}
 .rmbtn{margin:10px 0 2px}
+.cmeta .ago{color:var(--soft);font-size:.8125rem}
 </style>
 <meta name="description" content="India, but stranger: weird but true stories from Indian cities, towns and villages, plus Tea.">
 <meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)">
@@ -401,13 +402,13 @@ html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 /* ================= BHAI KYA SCENE: DATA =================
  HOW THE DAILY 9 AM UPDATE CHANGES THIS PAGE (only this file's two marked blocks change):
  1) NEW STORIES: add one object per new story on its own line, directly ABOVE the marker line
-    that reads @@NEW-STORIES-ABOVE@@. Never edit or reorder the stories above it.
+    that reads @@NEW-STORIES-ABOVE@@. Never edit, reorder or remove the stories above it: old stories stay for good and the total grows each day.
     Shape: {id:'w94',g:'State or All India',s:'cities'|'towns'|'tea',w:'Place, State',l:1-5 weirdness,
      h:'headline',k:'the whole story, 5 to 7 sentences: what happened, with the real reported details (who, where, when, numbers, what people said, what happens next). Facts only: no commentary lines on what it means, why it matters or why it is funny (nothing like "It is a funny scene with a serious side")',
      y:'' (always leave empty: the page never shows y, so put nothing in it),
      m:"the rest of the story: more real reported details that carry on straight after k (the page shows k and m as one story, with no label between them)",r:[['Outlet','https://...']],
      f:1 only if it rests on one small outlet or one unverified post,
-     d:'YYYY-MM-DD' (the day it was added), c:[face,prop,prop,'WORD',pose] (its cartoon; pose is optional; see the caricature notes: FACES, POSES, PROPS),
+     d:'YYYY-MM-DD' (the day it was added), at:'YYYY-MM-DDTHH:MM:00+05:30' (the time it was added, IST; cards show "2 hours ago" from it), c:[face,prop,prop,'WORD',pose] (its cartoon; pose is optional; see the caricature notes: FACES, POSES, PROPS),
      t:{hi:{w,h,k,y,m},bn:{...},mr,ta,gu,kn,ml,or,pa,as} (all 10 translations, same five keys)}
     Ids must be new and unique. Tea items use s:'tea'.
  2) EDITION: replace everything between the @@EDITION-START@@ and @@EDITION-END@@ markers with today's edition:
@@ -1219,7 +1220,7 @@ start=function(d){_aStart(d);
 
 /* @@REEL-JS@@ Shorts-style reading add-on. Runs inside the page's main block, just before
    start(), after the reading and accounts add-ons. Today stays as the page draws it. The Feed
-   shows one story at a time as a card that swipes in place: left for the next story, right
+   has no filters and shows one story at a time as a card that swipes in place: left for the next story, right
    for the one before, with the card following the finger. Stories opened full screen from
    other lists swipe the same way and show a two-sentence summary first. */
 const RT={
@@ -1301,10 +1302,10 @@ const fIds=()=>listFor('feed').map(x=>x.id);
 function fCur(){const v=fIds();if(!v.length)return null;st.fcur=st.fcur||{};let id=st.fcur[fKey()];
  if(!v.includes(id))id=v.find(i=>!st.read[i])||v[0];st.fcur[fKey()]=id;return id}
 const _reelFeed=R.feed;
-R.feed=function(){const id=fCur();if(id)st.read[id]=true;
+R.feed=function(){st.sec='all';st.favOnly=false;const id=fCur();if(id)st.read[id]=true;
  _reelFeed.apply(this,arguments);
  const view=$('v-feed'),list=view&&view.querySelector('.list');if(!list||!id)return;
- view.querySelector('.xresume')?.remove();
+ view.querySelector('.xresume')?.remove();view.querySelector('.chips')?.remove();
  const T_=t(),v=fIds(),i=v.indexOf(id),n=v.length,s=byId(id);
  list.outerHTML=`<article class="card slide" id="fdeck" aria-roledescription="slide" aria-label="${esc(fmt(T_.storyOf,{i:i+1,n}))}">${storyBody(s)}</article>
  <div class="deckbar"><button class="btn icon" data-fnav="-1" id="fnav-back" aria-label="${esc(T_.back)}" ${i===0?'disabled':''}>${arrow('l')}</button><span class="pos">${esc(fmt(T_.storyOf,{i:i+1,n}))}</span><button class="btn icon" data-fnav="1" id="fnav-next" aria-label="${esc(T_.next)}" ${i>=n-1?'disabled':''}>${arrow('r')}</button></div>
@@ -1339,6 +1340,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fnav]');if
  let mx0=null;v.addEventListener('pointerdown',e=>{mx0=e.pointerType==='mouse'&&e.target.closest('#fdeck')&&!e.target.closest('button,a,summary')?[e.clientX,e.clientY]:null});
  v.addEventListener('pointerup',e=>{if(!mx0)return;const ddx=e.clientX-mx0[0],ddy=e.clientY-mx0[1];mx0=null;if(Math.abs(ddx)>50&&Math.abs(ddx)>Math.abs(ddy)*1.4)fGo(ddx<0?1:-1)});
 })();
+/* Story card extras: how long ago the story was added, and a clear label for the
+   one-small-source flag (it used to borrow the "Small" text-size label). */
+const FLAGT={en:'Only one small source',hi:'सिर्फ़ एक छोटा स्रोत',bn:'শুধু একটি ছোট সূত্র',mr:'फक्त एक छोटा स्रोत',ta:'ஒரே ஒரு சிறிய ஆதாரம்',gu:'ફક્ત એક નાનો સ્રોત',kn:'ಒಂದೇ ಒಂದು ಸಣ್ಣ ಮೂಲ',ml:'ഒരു ചെറിയ ഉറവിടം മാത്രം',or:'କେବଳ ଗୋଟିଏ ଛୋଟ ସୂତ୍ର',pa:'ਸਿਰਫ਼ ਇੱਕ ਛੋਟਾ ਸਰੋਤ',as:'কেৱল এটা সৰু উৎস'};
+const FLAGTIP={en:'This story rests on one small outlet or one post nobody else has confirmed yet.',hi:'यह ख़बर एक छोटे आउटलेट या ऐसी एक पोस्ट पर टिकी है जिसकी अभी किसी और ने पुष्टि नहीं की है।'};
+const istDay=dt=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(dt)}catch(e){return dt.toISOString().slice(0,10)}};
+function agoText(s){const lang=st.lang||'en';let rtf;try{rtf=new Intl.RelativeTimeFormat(lang==='en'?'en':lang+'-IN',{numeric:'always'})}catch(e){rtf=new Intl.RelativeTimeFormat('en',{numeric:'always'})}
+ const now=Date.now();
+ if(s.at){const t0=Date.parse(s.at);if(!isNaN(t0)){const m=Math.max(0,Math.round((now-t0)/60000));
+  if(m<60)return rtf.format(-Math.max(1,m),'minute');const h=Math.round(m/60);if(h<24)return rtf.format(-h,'hour');return rtf.format(-Math.round(h/24),'day')}}
+ return ''}
+function stampCards(){document.querySelectorAll('.card').forEach(c=>{const b=c.querySelector('[data-save]'),m=c.querySelector('.cmeta');if(!b||!m)return;
+  const s=byId(b.dataset.save);if(!s)return;const txt=agoText(s);let el=m.querySelector('.ago');
+  if(!txt){el?.remove();return}if(!el){el=document.createElement('span');el.className='ago';m.appendChild(el)}if(el.textContent!==txt)el.textContent=txt});
+ const ft=FLAGT[st.lang]||FLAGT.en,tip=FLAGTIP[st.lang]||FLAGTIP.en;
+ document.querySelectorAll('.flag').forEach(f=>{if(f.textContent!==ft)f.textContent=ft;if(f.title!==tip)f.title=tip})}
+let stampQ=false;
+new MutationObserver(()=>{if(stampQ)return;stampQ=true;Promise.resolve().then(()=>{stampQ=false;stampCards()})}).observe(document.body,{childList:true,subtree:true});
+setInterval(stampCards,60000);
 
 function start(d){
  st=d&&d.lang?Object.assign(fresh(),d):load();

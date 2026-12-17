@@ -7,3 +7,4 @@
 /* summary first, the rest behind Read more */
 .rmore[hidden]{display:none}
 .rmbtn{margin:10px 0 2px}
+.cmeta .ago{color:var(--soft);font-size:.8125rem}
