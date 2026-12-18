@@ -1,11 +1,12 @@
 # GitHub Action that builds the live site from two branches: main (the app and stories) and
 # audio (only the current read aloud recordings, replaced every day as a single commit, so old
-# recordings never pile up in the repo's history). Copy to .github/workflows/pages.yml on both
-# branches once the repo's Settings > Pages > Source is "GitHub Actions".
+# recordings never pile up in the repo's history). It runs on every push to main, and
+# tools/audio_branch.sh starts it by hand after it replaces the audio branch (the github-pages
+# environment only lets main deploy). Lives at .github/workflows/pages.yml.
 name: Deploy site
 on:
   push:
-    branches: [main, audio]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
