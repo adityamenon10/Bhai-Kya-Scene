@@ -126,7 +126,8 @@ class Engine:
         import numpy as np, soundfile as sf
         if '।' not in self.vocab: text = text.replace('।', '.')
         text = ''.join(c for c in text if c in self.vocab or c in ' .,?!')
-        sents = [x.strip() for x in re.split(r'(?<=[.!?।])\s+', text) if len(x.strip()) > 1]
+        text = re.sub(r'([.!?।])[\s.!?।]*[.!?।]', r'\1', text)   # "!!!" and the like: one mark
+        sents = [x.strip() for x in re.split(r'(?<=[.!?।])\s+', text) if sum(c.isalpha() for c in x) >= 2]   # never punctuation alone
         sr = self.s.output_sample_rate; gap = np.zeros(int(sr * GAP), dtype=np.float32)
         out = []
         for x in sents:
