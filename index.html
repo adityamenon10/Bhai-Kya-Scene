@@ -1680,6 +1680,15 @@ setInterval(stampCards,60000);
   if(byId(id))openSheet(id,[id])}
  window.addEventListener('hashchange',openShared);setTimeout(openShared,0)}
 
+/* @@APP-VERSION@@ A small line at the bottom of the Me tab says which version of the app is
+   running, so a phone stuck on an old saved copy is easy to spot. When a new version's service
+   worker takes over while the app is open, the app reloads once so the new version shows at once. */
+{const APPV='Read aloud v4';
+ const _rMeV=R.me;R.me=function(){_rMeV();const m=$('v-me');if(m&&!m.querySelector('.appv')){const p=document.createElement('p');p.className='appv';
+  p.style.cssText='text-align:center;opacity:.45;font-size:12px;margin:18px 0 8px';p.textContent=APPV;m.appendChild(p)}};
+ try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;if(!document.querySelector('[data-say].on'))location.reload()})}}catch(e){}}
+
 function start(d){
  st=d&&d.lang?Object.assign(fresh(),d):load();
  if(!T[st.lang])st.lang='en';if(!TABS.includes(st.tab))st.tab='today';
