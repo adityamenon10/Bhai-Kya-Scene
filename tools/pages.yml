@@ -1,0 +1,38 @@
+# GitHub Action that builds the live site from two branches: main (the app and stories) and
+# audio (only the current read aloud recordings, replaced every day as a single commit, so old
+# recordings never pile up in the repo's history). Copy to .github/workflows/pages.yml on both
+# branches once the repo's Settings > Pages > Source is "GitHub Actions".
+name: Deploy site
+on:
+  push:
+    branches: [main, audio]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, path: site}
+      - uses: actions/checkout@v4
+        with: {ref: audio, path: voices}
+        continue-on-error: true
+      - name: Put the current recordings into the site
+        run: |
+          rm -rf site/.git site/.github
+          if [ -f voices/audio/index.json ]; then rm -rf site/audio; cp -r voices/audio site/audio; fi
+          du -sh site site/audio || true
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - id: deploy
+        uses: actions/deploy-pages@v4
