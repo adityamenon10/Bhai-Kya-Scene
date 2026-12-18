@@ -19,7 +19,7 @@ const RT={
 const rt=()=>Object.assign({},RT.en,RT[st.lang]||{});
 const RHKEY='bks-reelhint';
 const reelSents=k=>(String(k||'').match(/[^.!?।॥]+(?:[.!?।॥]+["'”’)\]]*|$)\s*/g)||[String(k||'')]).map(x=>x).filter(x=>x.trim());
-const reelList=()=>(typeof authed==='function'&&!authed())?TODAY.slice():TODAY.concat(FEED.map(s=>s.id));
+const reelList=()=>(typeof authed==='function'&&!authed())?TODAY.slice():[...new Set(TODAY.concat(FEED.map(s=>s.id)))];
 const reelOpen=id=>{if(!byId(id))return;openSheet(id,reelList())};
 const reelRM=()=>document.documentElement.classList.contains('rm')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const _reelSheet=renderSheet;
@@ -83,7 +83,8 @@ function mkDeck(kind,o){
  const key=()=>isFeed?(st.sec||'all')+(st.favOnly?'|fav':''):'all';
  const ids=()=>listFor(kind).map(x=>x.id);
  const curMap=()=>(st[o.cur]=st[o.cur]||{});
- function cur(){const v=ids();if(!v.length)return null;const m=curMap();let id=m[key()];
+ let opened=false;   /* each time the app opens, the swipe starts at the newest story (Aditya, 18 Dec) */
+ function cur(){const v=ids();if(!v.length)return null;if(!opened){opened=true;st[o.cur]={}}const m=curMap();let id=m[key()];
   if(!v.includes(id))id=v[0];m[key()]=id;return id}
  const _r=R[kind];
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tab="'+kind+'"]'))st[o.cur]={}},true);
@@ -124,6 +125,11 @@ function mkDeck(kind,o){
  let mx0=null;v.addEventListener('pointerdown',e=>{mx0=e.pointerType==='mouse'&&e.target.closest('#'+o.deck)&&!e.target.closest('button,a,summary')?[e.clientX,e.clientY]:null});
  v.addEventListener('pointerup',e=>{if(!mx0)return;const ddx=e.clientX-mx0[0],ddy=e.clientY-mx0[1];mx0=null;if(Math.abs(ddx)>50&&Math.abs(ddx)>Math.abs(ddy)*1.4)goTo(ddx<0?1:-1)});
 }
+/* Newest first everywhere (Aditya, 18 Dec): the day's new stories lead Feed and Tea too, not only
+   Today, and Finance keeps every story it has, newest first (the weekly clear-out keeps it short). */
+{const newest=(a,b)=>(b.d||'').localeCompare(a.d||'')||IDX.get(a.id)-IDX.get(b.id);
+ FEED.splice(0,FEED.length,...S.filter(s=>s.s!=='fin').sort(newest));
+ FINL.splice(0,FINL.length,...S.filter(s=>s.s==='fin').sort(newest))}
 mkDeck('feed',{view:'v-feed',deck:'fdeck',nav:'fnav',cur:'fcur'});
 if(R.fin&&$('v-fin'))mkDeck('fin',{view:'v-fin',deck:'ndeck',nav:'nnav',cur:'ncur'});
 /* Story card extras: how long ago the story was added, and a clear label for the
@@ -342,7 +348,7 @@ setInterval(stampCards,60000);
 /* @@APP-VERSION@@ A small line at the bottom of the Me tab says which version of the app is
    running, so a phone stuck on an old saved copy is easy to spot. When a new version's service
    worker takes over while the app is open, the app reloads once so the new version shows at once. */
-{const APPV='Read aloud v4';
+{const APPV='Read aloud v5';
  const _rMeV=R.me;R.me=function(){_rMeV();const m=$('v-me');if(m&&!m.querySelector('.appv')){const p=document.createElement('p');p.className='appv';
   p.style.cssText='text-align:center;opacity:.45;font-size:12px;margin:18px 0 8px';p.textContent=APPV;m.appendChild(p)}};
  try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let done=false;
