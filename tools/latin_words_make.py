@@ -12,7 +12,9 @@ DEV={'donkey':'डॉन्की','x':'एक्स','youtube':'यूट्य
 'g':'जी','ebay':'ईबे','influencer':'इन्फ़्लुएन्सर','awards':'अवॉर्ड्स','cyber':'साइबर','park':'पार्क','comedy':'कॉमेडी','circus':'सर्कस',
 'rd':'आरडी','runway':'रनवे','morung':'मोरुंग','super':'सुपर','deluxe':'डीलक्स','handsome':'हैन्डसम','flux':'फ़्लक्स','theory':'थ्योरी',
 'unhype':'अनहाइप','eagles':'ईगल्स','panthers':'पैन्थर्स','last':'लास्ट','stands':'स्टैन्ड्स','open':'ओपन','house':'हाउस','swingers':'स्विंगर्स',
-'galaxy':'गैलेक्सी','india':'इन्डिया','home':'होम','wifi':'वाईफ़ाई'}
+'galaxy':'गैलेक्सी','india':'इन्डिया','home':'होम','wifi':'वाईफ़ाई',
+'kerala':'केरला','riding':'राइडिंग','a':'ए','enthusiast':'एन्थूज़ियास्ट','in':'इन','of':'ऑफ़','bombay':'बॉम्बे','just':'जस्ट',
+'things':'थिंग्स','raja':'राजा','svanberg':'स्वानबर्ग','undercoveroliviaa':'अन्डरकवर ओलिविया'}
 SC={'bn':S.BENGALI,'as':S.BENGALI,'gu':S.GUJARATI,'pa':S.GURMUKHI,'or':S.ORIYA,'ta':S.TAMIL,'kn':S.KANNADA,'ml':S.MALAYALAM}
 CONS=set('कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ')
 def conv(w,l):
