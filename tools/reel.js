@@ -26,6 +26,18 @@ const _reelSheet=renderSheet;
 renderSheet=function(){_reelSheet.apply(this,arguments);
  if(!sheet||sheet.list.length<2)return;let seen=false;try{seen=!!localStorage.getItem(RHKEY)}catch(e){}
  if(!seen)$('sheetIn').insertAdjacentHTML('beforeend',`<p class="reelhint" id="reelhint">${esc(rt().hint)}</p>`)};
+/* @@LANG-FILES@@ Translations live in lang/<code>.json (tools/split_lang.py writes them on every build)
+   and load only when someone picks that language, which keeps the page small. Until a language's
+   file arrives, and offline before it was ever loaded, stories show in English. */
+(function(){
+ if(typeof LANGV!=='object'||!LANGV)return;
+ const got={};let busy='',tries=0;
+ function want(){const l=st.lang;if(!l||l==='en'||got[l]||busy===l||!LANGV[l]||typeof fetch!=='function')return;
+  busy=l;fetch('lang/'+l+'.json?v='+LANGV[l]).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+   .then(j=>{got[l]=true;busy='';tries=0;for(const s of S){const x=j[s.id];if(x)(s.t||(s.t={}))[l]=x}if(st.lang===l)all()})
+   .catch(()=>{busy='';if(++tries<5)setTimeout(want,4000*tries)})}
+ const _all=all;all=function(){const r=_all.apply(this,arguments);want();return r};
+})();
 /* finger swipe in the full-screen story: the card follows the finger, then slides away */
 (function(){
  const sh=$('sheet'),inn=$('sheetIn');if(!sh||!inn)return;
@@ -348,7 +360,7 @@ setInterval(stampCards,60000);
 /* @@APP-VERSION@@ A small line at the bottom of the Me tab says which version of the app is
    running, so a phone stuck on an old saved copy is easy to spot. When a new version's service
    worker takes over while the app is open, the app reloads once so the new version shows at once. */
-{const APPV='Read aloud v5';
+{const APPV='Read aloud v6';
  const _rMeV=R.me;R.me=function(){_rMeV();const m=$('v-me');if(m&&!m.querySelector('.appv')){const p=document.createElement('p');p.className='appv';
   p.style.cssText='text-align:center;opacity:.45;font-size:12px;margin:18px 0 8px';p.textContent=APPV;m.appendChild(p)}};
  try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){let done=false;

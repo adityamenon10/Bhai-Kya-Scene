@@ -129,6 +129,25 @@ def stories(page):
         try: d = dec.raw_decode(s[m.start():])[0]
         except ValueError: continue
         if d.get('h'): seen.add(m.group(1)); out.append(d)
+    # the built site keeps translations in lang/<code>.json next to the page
+    for f in sorted((page.parent / 'lang').glob('*.json')):
+        tr = json.loads(f.read_text(encoding='utf-8'))
+        for d in out:
+            if d['id'] in tr: d.setdefault('t', {})[f.stem] = tr[d['id']]
+    return out
+
+def pick(S, n=10):
+    """Which stories get read aloud (Aditya, 18 Dec): only the newest day's stories ("keep the old
+    ones but remove their read aloud"), and of those the n newest in each category: Feed
+    (everything that isn't Tea or Finance), Tea and Finance, in the order the app lists them."""
+    D = max((x.get('d') or '') for x in S)
+    pos = {x['id']: i for i, x in enumerate(S)}
+    S = [x for x in S if (x.get('d') or '') == D]
+    out = []
+    for cat in ('feed', 'tea', 'fin'):
+        c = [x for x in S if (x.get('s') if x.get('s') in ('tea', 'fin') else 'feed') == cat]
+        c.sort(key=lambda x: pos[x['id']]); c.sort(key=lambda x: x.get('d') or '', reverse=True)
+        out += [x['id'] for x in c[:n]]
     return out
 
 class Engine:

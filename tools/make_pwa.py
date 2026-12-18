@@ -114,6 +114,10 @@ def build(src, out):
     i = s.index('</head>'); s = s[:i] + HEAD + s[i:]
     i = s.rindex('</body>'); s = s[:i] + TAIL + s[i:]
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
+    # translations go to lang/<code>.json, loaded only when someone picks that language
+    spec4 = importlib.util.spec_from_file_location('split_lang', pathlib.Path(__file__).resolve().parent / 'split_lang.py')
+    spl = importlib.util.module_from_spec(spec4); spec4.loader.exec_module(spl)
+    s, note = spl.split(s, out); notes.append(note)
     (out / 'index.html').write_text(s, encoding='utf-8')
     # new cache name for every edition, so phones drop the old copy
     tag = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d') + '-' + hashlib.sha256(s.encode()).hexdigest()[:8]

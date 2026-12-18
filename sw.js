@@ -2,7 +2,7 @@
    The page itself: network first, so a new day's stories show up when online,
    with the saved copy used offline. App files: cache first. Fonts: saved copy
    first, refreshed in the background. Bump VERSION to clear old caches. */
-const VERSION = 'bks-20261218-dfb57408';
+const VERSION = 'bks-20261218-22b4b02f';
 const APP = VERSION + '-app';
 const FONTS = 'bks-fonts-v1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
@@ -45,6 +45,21 @@ async function cacheFirst(req) {
   return res;
 }
 
+// A language file's address carries a hash of its contents, so the saved copy for that exact
+// address is always right; offline, any saved copy of that language is better than English.
+async function langFile(req) {
+  const cache = await caches.open(APP);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) cache.put(req, res.clone());
+    return res;
+  } catch (e) {
+    return (await cache.match(req, {ignoreSearch: true})) || Response.error();
+  }
+}
+
 async function fontsSWR(req) {
   const cache = await caches.open(FONTS);
   const hit = await cache.match(req);
@@ -59,6 +74,7 @@ self.addEventListener('fetch', e => {
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') { e.respondWith(fontsSWR(req)); return; }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/audio/')) return;      // read aloud recordings: plain network, so phones can stream them
+  if (url.pathname.includes('/lang/')) { e.respondWith(langFile(req)); return; }   // story translations: one file per language
   const isApp = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
   if (req.mode === 'navigate' && !isApp) return;   // other pages, e.g. privacy.html: plain network
   e.respondWith(isApp ? pageFirst(req) : cacheFirst(req));
