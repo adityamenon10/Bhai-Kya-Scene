@@ -2,7 +2,7 @@
    The page itself: network first, so a new day's stories show up when online,
    with the saved copy used offline. App files: cache first. Fonts: saved copy
    first, refreshed in the background. Bump VERSION to clear old caches. */
-const VERSION = 'bks-20261218-2fbf1a37';
+const VERSION = 'bks-20261218-a38fdfba';
 const APP = VERSION + '-app';
 const FONTS = 'bks-fonts-v1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
@@ -21,9 +21,13 @@ function timeout(ms) { return new Promise((_, no) => setTimeout(() => no(new Err
 
 async function pageFirst(req) {
   const cache = await caches.open(APP);
+  // The network copy keeps downloading after the 8 second wait, and is saved when it arrives,
+  // so a slow connection still gets the new version the next time the app opens.
+  const net = fetch(req, {cache: 'no-cache'}).then(res => { if (res && res.ok) cache.put('./index.html', res.clone()); return res; });
+  net.catch(() => {});
   try {
-    const res = await Promise.race([fetch(req, {cache: 'no-cache'}), timeout(6000)]);
-    if (res && res.ok) { cache.put('./index.html', res.clone()); return res; }
+    const res = await Promise.race([net, timeout(8000)]);
+    if (res && res.ok) return res;
     throw new Error('bad response');
   } catch (e) {
     return (await cache.match('./index.html')) || (await cache.match('./')) ||

@@ -1556,10 +1556,10 @@ setInterval(stampCards,60000);
  let AUD={},PK={},audState='loading';   /* PK: recordings kept several to a file (lang -> id -> [file,start,length]) */
  /* The list is read again when the language changes, when the app comes back on screen and every
     5 minutes, so an app left open for hours still finds new recordings and drops deleted ones. */
- let idxAt=0,idxBusy=false;
+ let idxAt=0,idxBusy=false,idxTry=0;
  function loadIdx(){if(typeof fetch!=='function'){audState='failed (no fetch)';return}if(idxBusy)return;idxBusy=true;idxAt=Date.now();
   const ac=typeof AbortController==='function'?new AbortController():null,lim=setTimeout(()=>{try{ac&&ac.abort()}catch(e){}idxBusy=false},15000);
-  fetch('audio/index.json?t='+Date.now(),ac?{cache:'no-store',signal:ac.signal}:{cache:'no-store'}).then(r=>{clearTimeout(lim);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  idxTry++;(idxTry%2?fetch('audio/index.json?t='+Date.now(),ac?{cache:'no-store',signal:ac.signal}:{cache:'no-store'}):fetch('audio/index.json')).then(r=>{clearTimeout(lim);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
   .then(j=>{const pk=j._packs||{},A={},P={};for(const l in j)if(l!=='_packs')A[l]=new Set(j[l]);
    for(const l in pk){P[l]=pk[l];A[l]=new Set([...(A[l]||[]),...Object.keys(pk[l])])}AUD=A;PK=P;audState='ok';idxBusy=false;addBtns()})
   .catch(e=>{clearTimeout(lim);idxBusy=false;if(audState!=='ok'){audState='failed ('+((e&&e.message)||e)+')';setTimeout(loadIdx,8000)}})}
@@ -1646,14 +1646,14 @@ setInterval(stampCards,60000);
    u.onend=next;u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;next()};SP.speak(u);try{SP.resume()}catch(e){}};
   one(0)}
  function say(id){if(!byId(id))return;const was=SP&&(SP.speaking||SP.pending);stop();const lang=st.lang||'en';
-  if(hasRec(lang,id)){cur=id;paint();playRec(id,lang);return}
+  if(hasRec(lang,id)||audState!=='ok'){cur=id;paint();playRec(id,lang);if(audState!=='ok')loadIdx();return}
   return;   /* no recording: nothing to play (the phone voice is no longer used) */
   const why='Phone voice: '+(audState!=='ok'?'the list of recordings '+(audState==='loading'?'has not loaded yet':audState):'no recording of this story in '+(LN[lang]||lang)+' yet');
   if(was)setTimeout(()=>speak(id,why),150);else speak(id,why)}   /* straight from the tap when nothing was playing, as iPhones want */
  function paint(){const R_=ra();document.querySelectorAll('[data-say]').forEach(b=>{const on=b.dataset.say===cur;
   if(b.getAttribute('aria-pressed')!==String(on)){b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on);b.innerHTML=on?ICO_STOP:ICO_SAY;b.setAttribute('aria-label',on?R_.stop:R_.say)}})}
  function addBtns(){document.querySelectorAll('.card .acts').forEach(a=>{const sv=a.querySelector('[data-save]');if(!sv)return;
-   const ex=a.querySelector('[data-say]'),ok=hasRec(st.lang||'en',sv.dataset.save);   /* a listen button only where a recording exists: no phone voice (Aditya, 17 Dec) */
+   const ex=a.querySelector('[data-say]'),ok=audState!=='ok'||hasRec(st.lang||'en',sv.dataset.save);   /* until the list of recordings has loaded, every story gets the button and the tap tries its file */   /* a listen button only where a recording exists: no phone voice (Aditya, 17 Dec) */
    if(ex&&!ok){if(cur===ex.dataset.say)stop();ex.remove();return}if(ex||!ok)return;
    const b=document.createElement('button');b.className='btn icon';b.dataset.say=sv.dataset.save;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',ra().say);b.innerHTML=ICO_SAY;sv.before(b)});
   if(cur&&!document.querySelector(`[data-say="${cur}"]`)){const sh=$('sheet');if(!(sh&&!sh.hidden&&sheet&&sheet.id===cur))stop()}
